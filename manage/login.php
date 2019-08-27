@@ -1,3 +1,33 @@
+<?php
+require_once('includes/init.php');
+
+if($session->isLoggedIn()){
+  redirect("index.php");
+}
+
+$message = "";
+
+if(isset($_POST['login'])){
+  $username = trim($_POST['username']);
+  $password = trim($_POST['password']);
+
+  $user = User::verifyUser($username, $password);
+
+  if($user){
+    $session->logIn($user);
+    redirect("index.php");
+  }else{
+    $message = "Username or Password were incorrect";
+  }
+
+}else{
+  $username = "";
+  $password = "";
+}
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -42,10 +72,10 @@
                   </div>
                   <form class="user" action="" method="POST" role="form">
                     <div class="form-group">
-                      <input type="email" class="form-control form-control-user" id="exampleInputEmail" aria-describedby="emailHelp" placeholder="Enter Email Address...">
+                      <input type="text" class="form-control form-control-user" name="username" id="username" aria-describedby="UsernameHelp" placeholder="Enter Username">
                     </div>
                     <div class="form-group">
-                      <input type="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Password">
+                      <input type="password" class="form-control form-control-user" id="password" name="password" placeholder="Password">
                     </div>
                     <div class="form-group">
                       <div class="custom-control custom-checkbox small">
@@ -53,7 +83,7 @@
                         <label class="custom-control-label" for="customCheck">Remember Me</label>
                       </div>
                     </div>
-                    <button role="submit" class="btn btn-primary btn-user btn-block">
+                    <button role="submit" name="login" class="btn btn-primary btn-user btn-block">
                       Login
                     </button>
                   </form>

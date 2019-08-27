@@ -17,6 +17,7 @@ if(isset($_GET['submit'])){
     $total = !empty($_GET['total']) ? $_GET['total'] : 'No data';
     $productInfo = "Thelicham Magazine ".$type ." ".$period." ".$duration;
     $pfee=($total * 2) / 100;
+    $promo = $_GET['promoCode'];
 
 
     $name = $db->escapeString($name);
@@ -32,8 +33,19 @@ if(isset($_GET['submit'])){
     $duration = $db->escapeString($duration);
     $period = $db->escapeString($period);
     $total = $db->escapeString($total);
+    $promo = $db->escapeString($promo);
 
-    $add = $db->addSubscriber($name, $so, $house, $place, $email, $phone, $district, $post, $pincode, $period, $type, $duration, $total);
+    if($db::verifyPhone($phone) == false || $db::verifyEmail($email) == false){
+        if(!$db::verifyPhone($phone) && !$db::verifyEmail($email)){
+            header('Location: index.php?error=enp#form');
+        }elseif(!$db->verifyPhone($phone)){
+            header('Location: index.php?error=phone#form');
+        }elseif(!$db->verifyEmail($email)){
+            header('Location: index.php?error=email#form');
+        }
+    }else{
+        $add = $db->addSubscriber($name, $so, $house, $place, $email, $phone, $district, $post, $pincode, $period, $type, $duration, $total, $promo);
+    }
     
 }
 

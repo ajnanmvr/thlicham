@@ -3,8 +3,8 @@ $MERCHANT_KEY = "dAssb6h0";
 $SALT = "YSH7jatBJG";
 // Merchant Key and Salt as provided by Payu.
 
-$PAYU_BASE_URL = "https://sandboxsecure.payu.in";		// For Sandbox Mode
-//$PAYU_BASE_URL = "https://secure.payu.in";			// For Production Mode
+// $PAYU_BASE_URL = "https://sandboxsecure.payu.in";		// For Sandbox Mode
+$PAYU_BASE_URL = "https://secure.payu.in";			// For Production Mode
 
 $action = '';
 
@@ -78,28 +78,37 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
     $duration = "";
     $period = "";
     $total = "";
-    $productInfo = "";
-    $pfee = "";
-
+    $productInfo = "Thelicham Monthly";
+    $pfee = 0;
+    $amount = "";
 
     
 
-    if(isset($_POST['pay'])){
-        session_start();
-        $_SESSION['name'] = trim($_POST['firstname']);
-        $_SESSION['so'] = trim($_POST['so']);
-        $_SESSION['house'] = trim($_POST['house']);
-        $_SESSION['place'] = trim($_POST['place']);
-        $_SESSION['email'] = trim($_POST['email']);
-        $_SESSION['phone'] = trim($_POST['phone']);
-        $_SESSION['district'] = trim($_POST['district']);
-        $_SESSION['post'] = trim($_POST['post']);
-        $_SESSION['pincode'] = trim($_POST['pincode']);
-        $_SESSION['type'] = trim($type);
-        $_SESSION['duration'] = trim($duration);
-        $_SESSION['period'] = trim($period);
-        $_SESSION['total'] = $total;
-        $_SESSION['grand_total'] = trim($_POST['amount']);
+    if(isset($_GET['submit']) && isset($_GET['id'])){
+
+        require_once("db.php");
+
+        $id = $_GET['id'];
+        $subscribers = $db::findById($id);
+
+        while($row = mysqli_fetch_array($subscribers)){
+            $name = $row['name'];
+            $so = $row['so'];
+            $house = $row['house'];
+            $place = $row['place'];
+            $email = $row['email'];
+            $phone = $row['phone'];
+            $district = $row['district'];
+            $post = $row['post'];
+            $pincode = $row['pincode'];
+            $type = $row['type'];
+            $duration = $row['duration'];
+            $period = $row['period'];
+            $total = $row['total'];
+        }
+        
+        // $grand_total = trim($_GET['amount']);
+        $pfee = ($total * 2) / 100;
     }
 
 ?>
@@ -199,7 +208,7 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
                                         <tbody>
                                         <tr>
                                             <th width="200">Name</th>
-                                            <td><input type="hidden" name="firstname" id="firstname" value="<?php echo (empty($posted['firstname'])) ? $name : $posted['firstname']; ?>" /><?php echo $name; ?></td>
+                                            <td><input type="hidden" name="firstname" id="firstname" value="<?php echo (empty($posted['firstname'])) ? $name : $posted['firstname']; ?>" /><?php echo ucfirst($name); ?></td>
                                         </tr>
                                         <tr>
                                             <th width="200">S/o, D/o, C/o</th>

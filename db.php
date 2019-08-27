@@ -31,12 +31,39 @@ class Database{
        return $results;
     }
 
-    public static function addSubscriber($name, $so, $house, $place, $email, $phone, $district, $post, $pincode, $period, $type, $duration, $total){
+    public static function findById($id){
+        $sql = "SELECT * FROM subscribers WHERE id = {$id}";
+        return self::query($sql);
+    }
+
+    public static function verifyEmail($email){
+        $sql = "SELECT * FROM subscribers WHERE email = '{$email}'";
+        $results = self::query($sql);
+        
+        if($results->num_rows > 1){
+            return false;
+        }else{
+            return true;
+        }
+    }
+
+    public static function verifyPhone($phone){
+        $sql = "SELECT * FROM subscribers WHERE phone = '{$phone}'";
+        $results = self::query($sql);
+
+        if($results->num_rows > 1){
+            return false;
+        }else{
+            return true;
+        }
+    }
+
+    public static function addSubscriber($name, $so, $house, $place, $email, $phone, $district, $post, $pincode, $period, $type, $duration, $total, $promo){
         date_default_timezone_set('Asia/Kolkata');
         $date = date('Y-m-d h:i:s');
 
-        $sql = "INSERT INTO subscribers(`name`, `so`, `house`, `place`, `email`, `phone`, `district`, `post`, `pincode`, `period`, `type`, `duration`, `total`, `created_at`) ";
-        $sql .= "VALUES('{$name}', '{$so}', '{$house}', '{$place}', '{$email}', '{$phone}', '{$district}', '{$post}', '{$pincode}', '{$period}', '{$type}', '{$duration}', '{$total}', '{$date}')";
+        $sql = "INSERT INTO subscribers(`name`, `so`, `house`, `place`, `email`, `phone`, `district`, `post`, `pincode`, `period`, `type`, `duration`, `total`, `promo`,`created_at`) ";
+        $sql .= "VALUES('{$name}', '{$so}', '{$house}', '{$place}', '{$email}', '{$phone}', '{$district}', '{$post}', '{$pincode}', '{$period}', '{$type}', '{$duration}', '{$total}', '{$promo}', '{$date}')";
 
         $results = self::query($sql);
 
@@ -60,9 +87,12 @@ class Database{
                 $_SESSION['total'] = $total;
                 $_SESSION['pfee']  = $pfee;
                 $_SESSION['grand_total'] = ($total + $pfee);
+                $_SESSION['promo'] = $promo;
+
+                $insert_id = mysqli_insert_id(self::$connection);
 
 
-            self::redirect("thankyou.php?added");
+            self::redirect("thankyou.php?added&id=".$insert_id);
         }else{
             die('Failed '.self::$connection->error);
             session_unset();

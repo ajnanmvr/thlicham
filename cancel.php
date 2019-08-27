@@ -11,12 +11,6 @@
     $salt="";
     
     // Salt should be same Post Request 
-
-
-    session_start();
-    if($_SESSION['name']){
-        echo $_SESSION['name'];
-    }
 ?>
     
 

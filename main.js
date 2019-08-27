@@ -34,9 +34,9 @@ $(function(){
 
     $('button#print').click(function(){
         var data = '<ul class=\"list-group\">' +
-        '<li class=\"list-group-item\">Single Issue: <i class=\"fa fa-rupee-sign fa-fw small\"></i> 12.</li>' +
+        '<li class=\"list-group-item\">Single Issue: <i class=\"fa fa-rupee-sign fa-fw small\"></i> 15.</li>' +
         '<li class=\"list-group-item\">Great discount on annual pack.</li>'+
-        '<li class=\"list-group-item\">Pay only <i class=\"fa fa-rupee-sign fa-fw small\"></i>120 for one year.</li>'+
+        '<li class=\"list-group-item\">Pay only <i class=\"fa fa-rupee-sign fa-fw small\"></i>150 for one year.</li>'+
       '</ul>';
         console.log('clicked print');
         $('#types .pic').find('img').fadeOut();
@@ -67,7 +67,7 @@ $(function(){
         var duration = $('#duration').val();
         var period = $(this).val();
         var total = $('#total');
-        var price = 12;
+        var price = 15;
         var totali = $('#totali');
 
         // console.log('Period changed');
@@ -75,13 +75,13 @@ $(function(){
         if($(this).val() >= 1){
             if(type == 'print'){
                 if(duration == 'month' && period == 1){
-                    price = 12;
+                    price = 15;
                 }else{
                     price = 10;
                 }
 
                 if(duration == 'year'){
-                    price = 120;
+                    price = 150;
                 }
             }else{
                 price = 10;
@@ -124,10 +124,10 @@ $(function(){
 
         if(type !== '' && duration !== '' && period !== ''){
             if(type == 'print'){
-                price = 12;
+                price = 15;
 
                 if(duration == 'year'){
-                    price = 120;
+                    price = 150;
                 }
             }else{
                 price = 10;
@@ -163,10 +163,10 @@ $(function(){
 
         if(type !== '' || period !== ''){
             if(type == 'print'){
-                price = 12;
+                price = 15;
 
                 if(duration == 'year'){
-                    price = 120;
+                    price = 150;
                 }
             }else{
                 price = 10;
@@ -199,6 +199,8 @@ $(function(){
             totali.val(price);
         }
     });
+
+    
 
 
 });

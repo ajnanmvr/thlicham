@@ -161,6 +161,57 @@
                 </div>
             </section>
 
+            <!-- <section id="compania" class="section d-flex bg-dark">
+
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="head-box">
+                                <h1 class="text-center">
+                                     <span class="round-white"></span>
+                                     <span class="text-box">compania '19</span>
+                                     <span class="round-white"></span>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="plain-box">
+                                <div class="icon">
+                                    <i class="fa fa-cog fa-2x"></i>
+                                </div>
+                                <div class="head">
+                                    <h5>Competitions</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="gallery.php" title="Compania '19 gallery'"><div class="plain-box">
+                                <div class="icon">
+                                    <i class="fa fa-photo-video fa-2x"></i>
+                                </div>
+                                <div class="head">
+                                    <h5>Gallery</h5>
+                                </div>
+                            </div></a>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plain-box">
+                                <div class="icon">
+                                    <i class="fa fa-plus fa-2x"></i>
+                                </div>
+                                <div class="head">
+                                    <h5>More</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+
+            </section> -->
+
 
             <section id="types" class="section d-flex">
                 <div class="container">
@@ -213,7 +264,38 @@
                                 </div>
                                 <div class="form-body">
                                     <form action="add_subscriber.php" method="get" class="form-horizontal" role="form">
+                                    <div class="form-row">
+                                        <div class="errors w-100">
+                                            <?php
+                                                if(isset($_GET['error'])){
+                                                    if($_GET['error'] == 'email'){
+                                                        echo '<div class="alert alert-danger">
+                                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                                        <strong>Error!</strong> The email address you have entered is already registered.
+                                                    </div>';
+                                                    }elseif($_GET['error'] == 'phone'){
+                                                        echo '<div class="alert alert-danger">
+                                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                                        <strong>Error!</strong> The mobile number you have entered is already registered.
+                                                    </div>';
+                                                    }elseif($_GET['error'] == 'enp'){
+                                                        echo '<div class="alert alert-danger">
+                                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                                        <strong>Error!</strong> The email address you have entered is already registered.
+                                                    </div>';
+                                                        echo '<div class="alert alert-danger">
+                                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                                        <strong>Error!</strong> The mobile number you have entered is already registered.
+                                                    </div>';
+                                                    }else{
+                                                        echo '';
+                                                    }
 
+                                                }
+                                            ?>
+                                            
+                                        </div>
+                                    </div>
                                     <div class="form-row">
                                         <div class="form-group col-md-6">
                                             <label for="name">Name *</label>
@@ -294,8 +376,40 @@
                                         </div>
                                     </div>
                                     <hr>
-                                    <div class="form-group">
-                                        <button type="submit" class="btn-modern" name="submit"><i class="fa fa-paper-plane mr-2"></i> Submit</button>
+                                    <span class="promoStatus">Have a promo code? Apply</span> <span id="promoBtn" style="cursor:pointer" role="button" data-toggle="modal" data-target="#promoModal"><b>here</b></span>
+                                    <input type="hidden" name="promo" id="promo">
+                                    <!-- Promo Modal-->
+                                    <div class="modal fade" id="promoModal" tabindex="-1" role="dialog" aria-labelledby="promoModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                    <h5 class="modal-title" id="promoModalLabel">Apply promo code</h5>
+                                                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">×</span>
+                                                    </button>
+                                                    </div>
+                                                    <div class="modal-body">If you have a valid promo code apply here, else contact the authority to get one.<br>
+                                                        <input type="text" name="promoCode" id="promoCode" class="form-control col-md-3 mx-auto mt-2" placeholder="Eg: TH000">
+
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                                                    <!-- <button type="button" class="btn btn-primary" id="#apply">Apply</button> -->
+                                                    <span class="btn btn-primary" id="apply">Apply</span>
+                                                    </div>
+                                                </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Model end -->
+
+                                            <div class="form-group mt-2">
+                                                <div class="promoInserted">
+                                                    <span id="prm"></span>
+                                                </div>
+                                            </div>
+                                    <div class="form-group mt-4">
+                                        <button id="submit" type="submit" class="btn-modern" name="submit"><i class="fa fa-paper-plane mr-2"></i> Submit</button>
                                     </div>
                                         </form>
                                 </div>
@@ -356,6 +470,44 @@
         <script src="js/jquery.sticky.js"></script>
         <script src="js/jquery.inputmask.min.js"></script>
         <script src="main.js"></script>
+
+        <script>
+            $(function(){
+                if($('#prm').text() == ""){
+                    $('#prm').hide();
+                }else{
+                    $('#prm').show();
+                }
+
+                $('#apply').click(function(){
+                   var promoModal = $("#promoModal");
+                   var pormoCode = promoModal.find('#promoCode').val();
+                   var prm = $('#prm');
+
+                   if(pormoCode !== ''){
+                       prm.text(pormoCode);
+                       promoModal.find('#promoCode').empty();
+                       $('#promoModal').modal('hide');
+                       $('.promoStatus').text('Promo code inserted. ');
+                       $('#promoBtn b').text("Change");
+                       prm.show();
+                   }else{
+                       prm.empty();
+                       $('.promoStatus').text('Have a promo code? Apply ');
+                       $('#promoBtn b').text("here");
+                       $('#prm').hide();
+                   }
+                });
+
+
+                $('#submit').submit(function(){
+                    $(this).attr('disabled', true).css({'opacity':0.5});
+                    $(this).find('i').remove().append("<i class=\"fa fa-spin fa-circle-notch fa-fw\"></i>");
+
+                });
+                
+            });
+        </script>
 
 
     </body>

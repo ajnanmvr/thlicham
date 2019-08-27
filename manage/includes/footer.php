@@ -19,7 +19,7 @@
     <i class="fas fa-angle-up"></i>
   </a>
 
-  <!-- Logout Modal-->
+ <!-- Logout Modal-->
   <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
@@ -32,28 +32,31 @@
         <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
         <div class="modal-footer">
           <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-          <a class="btn btn-primary" href="login.html">Logout</a>
+          <a class="btn btn-primary" href="logout.php">Logout</a>
         </div>
       </div>
     </div>
-  </div>
+  </div> 
 
   <!-- Bootstrap core JavaScript-->
-  <script src="js/jquery.min.js"></script>
-  <script src="js/bootstrap.bundle.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/jquery.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.2.24/jquery.autocomplete.min.js"></script>
+  
 
   <!-- Core plugin JavaScript-->
-  <script src="js/jquery.easing.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/jquery.easing.min.js"></script>
 
   <!-- Custom scripts for all pages-->
-  <script src="js/sb-admin-2.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/sb-admin-2.min.js"></script>
 
   <!-- Page level plugins -->
-  <script src="js/Chart.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/Chart.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/jquery.dataTables.min.js"></script>
+  <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/dataTables.bootstrap4.min.js"></script>
 
   <!-- Page level custom scripts -->
-  <script src="js/demo/chart-area-demo.js"></script>
-  <script src="js/demo/chart-pie-demo.js"></script>
+
 
 </body>
 

@@ -1,8 +1,10 @@
 <?php include_once('includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("login.php"); } ?>
 
 <?php include_once('includes/sidebar.php'); ?>
 
 <?php include_once('includes/topnav.php'); ?>
+
 
 <!-- Begin Page Content -->
 <div class="container-fluid">
@@ -16,17 +18,23 @@
 <!-- Content Row -->
 <div class="row">
 
+<?php 
+  $totalSubsPrint = mysqli_num_rows($db->query("SELECT * FROM subscribers WHERE type = 'print'"));
+  $totalSubsDigital = mysqli_num_rows($db->query("SELECT * FROM subscribers WHERE type = 'digital'"));
+  
+?>
+
   <!-- Earnings (Monthly) Card Example -->
   <div class="col-xl-3 col-md-6 mb-4">
     <div class="card border-left-primary shadow h-100 py-2">
       <div class="card-body">
         <div class="row no-gutters align-items-center">
           <div class="col mr-2">
-            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Earnings (Monthly)</div>
-            <div class="h5 mb-0 font-weight-bold text-gray-800">$40,000</div>
+            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Subscribers (Print)</div>
+            <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo $totalSubsPrint; ?></div>
           </div>
           <div class="col-auto">
-            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+            <i class="fas fa-users fa-2x text-gray-300"></i>
           </div>
         </div>
       </div>
@@ -39,11 +47,11 @@
       <div class="card-body">
         <div class="row no-gutters align-items-center">
           <div class="col mr-2">
-            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Earnings (Annual)</div>
-            <div class="h5 mb-0 font-weight-bold text-gray-800">$215,000</div>
+            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Subscribers (Digital)</div>
+            <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo $totalSubsDigital; ?></div>
           </div>
           <div class="col-auto">
-            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+            <i class="fas fa-users fa-2x text-gray-300"></i>
           </div>
         </div>
       </div>
@@ -59,11 +67,11 @@
             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Tasks</div>
             <div class="row no-gutters align-items-center">
               <div class="col-auto">
-                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">50%</div>
+                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">0%</div>
               </div>
               <div class="col">
                 <div class="progress progress-sm mr-2">
-                  <div class="progress-bar bg-info" role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-info" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
             </div>
@@ -83,7 +91,7 @@
         <div class="row no-gutters align-items-center">
           <div class="col mr-2">
             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Requests</div>
-            <div class="h5 mb-0 font-weight-bold text-gray-800">18</div>
+            <div class="h5 mb-0 font-weight-bold text-gray-800">0</div>
           </div>
           <div class="col-auto">
             <i class="fas fa-comments fa-2x text-gray-300"></i>

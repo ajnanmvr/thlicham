@@ -1,34 +1,78 @@
 <?php
 
-    session_start();
+if(isset($_GET['added']) && isset($_GET['id'])){
+
+    require_once("db.php");
+
+    $id = $_GET['id'];
+    $subscribers = $db::findById($id);
+
+    while($row = mysqli_fetch_array($subscribers)){
+        $name = $row['name'];
+        $so = $row['so'];
+        $house = $row['house'];
+        $place = $row['place'];
+        $email = $row['email'];
+        $phone = $row['phone'];
+        $district = $row['district'];
+        $post = $row['post'];
+        $pincode = $row['pincode'];
+        $type = $row['type'];
+        $duration = $row['duration'];
+        $period = $row['period'];
+        $total = $row['total'];
+        $promo = $row['promo'];
+    }
+    
+    // $grand_total = trim($_GET['amount']);
+    $pfee = ($total * 2) / 100;
+    $amount = $total + $pfee;
+}
 
     
 
-    if(isset($_GET['added'])){
-        $name = $_SESSION['name'];
-        $email = $_SESSION['email'];
-        $phone = $_SESSION['phone'];
-        $type = $_SESSION['type'];
-        $duration = $_SESSION['duration'];
-        $period = $_SESSION['period'];
-        $total = $_SESSION['total'];
-        $pfee = $_SESSION['pfee'];
-        $amount = $_SESSION['grand_total'];
-    }else{
-        session_unset();
+    // if(isset($_GET['added'])){
+    //     $name = $_SESSION['name'];
+    //     $so = $_SESSION['so'];
+    //     $house = $_SESSION['house'];
+    //     $place = $_SESSION['place'];
+    //     $email = $_SESSION['email'];
+    //     $phone = $_SESSION['phone'];
+    //     $district = $_SESSION['district'];
+    //     $post = $_SESSION['post'];
+    //     $pincode = $_SESSION['pincode'];
+    //     $type = $_SESSION['type'];
+    //     $duration = $_SESSION['duration'];
+    //     $period = $_SESSION['period'];
+    //     $total = $_SESSION['total'];
+    //     $pfee = $_SESSION['pfee'];
+    //     $amount = $_SESSION['grand_total'];
+    //     $promo = $_SESSION['promo'];
+    // }else{
+    //     session_unset();
 
-        $name = "";
-        $email = "";
-        $phone = "";
-        $type = "";
-        $duration = "";
-        $period = "";
-        $total = "";
-        $pfee = "";
-        $amount = "";
+    //     $name = "";
+    //     $so = "";
+    //     $house = "";
+    //     $place = "";
+    //     $email = "";
+    //     $phone = "";
+    //     $district = "";
+    //     $post = "";
+    //     $pincode = "";
+    //     $type = "";
+    //     $duration = "";
+    //     $period = "";
+    //     $total = "";
+    //     $pfee = "";
+    //     $amount = "";
+    //     $promo = "";
 
+    //     header('index.php');
+    // }
 
-        header('index.php');
+    if(isset($_GET['id'])){
+        $insert_id = $_GET['id'];
     }
     
 ?>
@@ -62,7 +106,7 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="logo">
-                            <img src="img/2.png" width="200" alt="">
+                            <a href="index.php"><img src="img/2.png" width="200" alt="Thelicham Monthly"></a>
                             <table class="float-right text-white">
                                     <tr>
                                         <td width="30px"><i class="fa fa-phone"></i></td>
@@ -108,6 +152,27 @@
                                                 <th width="200">Phone</th>
                                                 <td><?php echo !empty($phone) ? $phone : 'No data'; ?></td>
                                             </tr>
+                                            <?php
+                                                if(!empty($promo)){ ?>
+                                                <tr>
+                                                    <th width="200">Promo</th>
+                                                    <td><?php 
+                                                        require_once('db.php');
+                                                        $results= $db::query("SELECT * FROM `institutions` WHERE promo = '{$promo}'");
+                                                        while($row = mysqli_fetch_array($results)){
+                                                            $insti = $row['name'];
+                                                            $promo = $row['promo'];
+                                                        }
+                                                        echo $promo . " - ". $insti;
+
+                                                        if(mysqli_num_rows($results) == 0){
+                                                            echo "Promo code is not valid";
+                                                        }
+                                                    ?></td>
+                                                </tr>
+                                            <?php
+                                                }
+                                            ?>
                                             <tr>
                                                 <th width="200">Subscription</th>
                                                 <td><span class="badge badge-primary"><?php echo !empty($type) ? ucfirst($type) : 'None'; ?></span> <?php echo !empty($period) ? $period : 'No data'; ?>  <?php if(!empty($duration)){if($period > 1){echo $duration.'s';}else{echo $duration;}}else{echo 'No data';} ?></td>
@@ -182,9 +247,7 @@
                                                             </p>
                                                             <h4>Payu Money</h4>
                                                             <p class="lead text-muted">
-                                                                <b><a href="#">Go to payment page</a></b><br>
-                                                                Pay online securely <br>
-                                                                World's largest payment method.
+                                                                <b><a href="pay.php?submit&id=<?php echo $insert_id; ?>">Go to payment page</a></b><br>
                                                             </p>
                                                         </center>
                                                     </div>

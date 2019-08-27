@@ -35,6 +35,10 @@ class Database {
         $escaped = $this->connection->real_escape_string($string);
         return $escaped;
     }
+
+    public function inserted_id(){
+        return mysqli_insert_id($this->connection);
+    }
 }
 
 $db = new Database();
