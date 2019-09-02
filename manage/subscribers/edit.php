@@ -18,11 +18,14 @@
  $total = "";
  $created_at = "";
  $payment = "";
+ $pmethod = "";
 
  if(isset($_GET['id'])){
   $_SESSION['sub_id'] = $_GET['id'];
   $id = $_GET['id'];
   $subscriber = Subscriber::findById($id);
+  $payment_method = Subscription::getMethod($id);
+
 
   foreach($subscriber as $sub){
     $name = $sub->name;
@@ -45,6 +48,12 @@
 
 
   }
+
+
+  while($mrow = mysqli_fetch_array($payment_method)){
+    $pmethod = $mrow['name'];
+  }
+
 
   
 }
@@ -78,15 +87,77 @@ if(isset($_POST['update'])){
     $url = "subscribersDgt";
   }
 
-  if($subscriber->update()){
-    redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
-  }else{
-    header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$id);
+  if($_POST['payment'] == 1){
+    if(Subscription::hasSubscription($_SESSION['sub_id'])){
+      if(Subscription::updateSubscription($_SESSION['sub_id'], $_POST['methods'], $_POST['period'], $_POST['duration'])){
+        if($subscriber->update()){
+            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+          }else{
+            header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$id);
+          }
+      }else{
+        echo "update failed";
+      }
+    }else{
+      if(Subscription::addSubscription($_SESSION['sub_id'], $_POST['methods'], $_POST['period'], $_POST['duration'])){
+        if($subscriber->update()){
+          redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+        }else{
+          header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+        }
+    }
   }
+  }else{
+    if(Subscription::removeSubscription($_SESSION['sub_id'])){
+      if($subscriber->update()){
+        redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+      }else{
+        header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+      }
+    }else{
+      redirect("http://".$_SERVER['HTTP_HOST']."/manage/subscribers/edit.php?id=".$_SESSION['sub_id']."&notunsubscribed");
+    }
+  }
+
+//   if($_POST['payment'] == 1){
+//     if(Subscription::hasSubscription($_SESSION['sub_id'])){
+//       if(Subscription::updateSubscription($_SESSION['sub_id'], $_POST['methods'],$_POST['period'], $_POST['duration'])){
+//         if($subscriber->update()){
+//           redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+//         }else{
+//           header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$id);
+//         }
+        
+//       }else{
+//         redirect("http://".$_SERVER['HTTP_HOST']."/manage/subscribers/edit.php?id=".$_SESSION['sub_id']."&notsubscribed");
+//       }
+//     }else{
+//       if(Subscription::addSubscription($_SESSION['sub_id'], $_POST['methods'], $_POST['period'], $_POST['duration'])){
+//         if($subscriber->update()){
+//           redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+//         }else{
+//           header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+//         }
+//     }else{
+//       redirect("http://".$_SERVER['HTTP_HOST']."/manage/subscribers/edit.php?id=".$_SESSION['sub_id']."&notsubscribed");
+//     }
+//   }
+  
+
+// }else{
+//   if(Subscription::removeSubscription($_SESSION['sub_id'])){
+//     if($subscriber->update()){
+//       redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+//     }else{
+//       header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+//     }
+//   }else{
+//     redirect("http://".$_SERVER['HTTP_HOST']."/manage/subscribers/edit.php?id=".$_SESSION['sub_id']."&notunsubscribed");
+//   }
+// }
+
+
 }
-
-
-
 
 ?>
 
@@ -170,7 +241,7 @@ if(isset($_POST['update'])){
                 </tr>
                 <tr>
                   <th>Period</th>
-                  <td><input type="number" name="period" class="form-control" value="<?php echo $period; ?>" required></td>
+                  <td><input id="period" type="number" name="period" class="form-control" value="<?php echo $period; ?>" required></td>
                   <th>Date</th>
                   <td><input type="date" name="created_at" class="form-control" value="<?php echo date('Y-m-d',strtotime($created_at)); ?>"></td>
                 </tr>
@@ -299,7 +370,18 @@ if(isset($_POST['update'])){
               </tr>
               <tr>
                 <th>Amount</th>
-                <td><input class="form-control" name="total" type="number" value="<?php echo $total; ?>" required></td>
+                <td><input class="form-control" id="totali" name="total" type="number" value="<?php echo $total; ?>" required></td>
+              </tr>
+              <tr>
+                <th>Method</th>
+                <td>
+                  <select name="methods" id="methods" class="form-control" required>
+                      <option value="">Select a method</option>
+                      <option value="1" <?php echo $pmethod == 'direct' ? 'selected' : ''; ?>>Direct</option>
+                      <option value="2" <?php echo $pmethod == 'google pay' ? 'selected' : ''; ?>>Google Pay</option>
+                      <option value="3" <?php echo $pmethod == 'payu money' ? 'selected' : ''; ?>>Payu money</option>
+                  </select>
+                </td>
               </tr>
               <tr>
                 <th>Tax ID</th>
@@ -356,3 +438,147 @@ if(isset($_POST['update'])){
 </div>
 
 <?php include('../includes/footer.php'); ?>
+
+<script>
+  $(function(){
+    
+    // total price calculator
+    $('#period').on('change keyup', function(){
+        var type = $('#type').val();
+        var duration = $('#duration').val();
+        var period = $(this).val();
+        var total = $('#total');
+        var price = 15;
+        var totali = $('#totali');
+
+        // console.log('Period changed');
+
+        if($(this).val() >= 1){
+            if(type == 'print'){
+                if(duration == 'month' && period == 1){
+                    price = 15;
+                }else{
+                    price = 10;
+                }
+
+                if(duration == 'year'){
+                    price = 150;
+                }
+            }else{
+                price = 10;
+            }
+
+            if(type == 'digital'){
+                if(duration == 'month' && period == 1){
+                    price = 10;
+                }
+
+                if(duration == 'year'){
+                    price = 100;
+                }
+            }
+
+            if(type == '' || duration == ''){
+                price = 0;
+                total.empty();
+            }
+
+            price = price * $(this).val();
+
+            total.text(price);
+            totali.val(price);
+        }else{
+            total.text(0);
+        } 
+        
+
+    });
+
+    $('#type').change(function(){
+        var type = $(this).val();
+        var duration = $('#duration').val();
+        var period = $('#period').val();
+        var price = 0;
+        var total = $('#total');
+        var totali = $('#totali');
+
+
+        if(type !== '' && duration !== '' && period !== ''){
+            if(type == 'print'){
+                price = 15;
+
+                if(duration == 'year'){
+                    price = 150;
+                }
+            }else{
+                price = 10;
+
+                if(duration == 'year'){
+                    price = 100;
+                }
+            }
+
+            
+
+            if(period >= 1){
+                price = price * period;
+            }else{
+                price = 0;
+            }
+
+            total.text(price);
+            totali.val(price);
+            
+        }else{
+            total.text(0);
+        }
+    });
+
+    $('#duration').change(function(){
+        var duration = $(this).val();
+        var type = $('#type').val();
+        var period = $('#period').val();
+        var price = 0;
+        var total = $('#total');
+        var totali = $('#totali');
+
+        if(type !== '' || period !== ''){
+            if(type == 'print'){
+                price = 15;
+
+                if(duration == 'year'){
+                    price = 150;
+                }
+            }else{
+                price = 10;
+
+                if(duration == 'year'){
+                    price = 100;
+                }
+            }
+
+            
+
+            if(period >= 1){
+                price = price * period;
+            }else{
+                price = 0;
+            }
+
+            total.text(price);
+            totali.val(price);
+            
+        }else{
+            price = 0;
+            total.text(price);
+            totali.val(price);
+        }
+
+        if(duration == ''){
+            price = 0;
+            total.text(price);
+            totali.val(price);
+        }
+    });
+  });
+</script>

@@ -1,6 +1,7 @@
 <?php include_once('includes/head.php'); ?>
 <?php if($session->isLoggedIn()){}else{ redirect("login.php"); } ?>
 
+
 <?php include_once('includes/sidebar.php'); ?>
 
 <?php include_once('includes/topnav.php'); ?>
@@ -21,6 +22,11 @@
 <?php 
   $totalSubsPrint = mysqli_num_rows($db->query("SELECT * FROM subscribers WHERE type = 'print'"));
   $totalSubsDigital = mysqli_num_rows($db->query("SELECT * FROM subscribers WHERE type = 'digital'"));
+  $totalSubs = mysqli_num_rows($db->query("SELECT * FROM subscribers"));
+  $totalPaid = mysqli_num_rows($db->query("SELECT * FROM subscribers WHERE payment = 1"));
+  $totalPaidPerc = ($totalPaid * 100) / $totalSubs;
+  $total = Subscription::totalAmount();
+  
   
 ?>
 
@@ -64,14 +70,14 @@
       <div class="card-body">
         <div class="row no-gutters align-items-center">
           <div class="col mr-2">
-            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Tasks</div>
+            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Paid</div>
             <div class="row no-gutters align-items-center">
               <div class="col-auto">
-                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">0%</div>
+                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800"><?php echo number_format($totalPaidPerc, 2); ?>%</div>
               </div>
               <div class="col">
                 <div class="progress progress-sm mr-2">
-                  <div class="progress-bar bg-info" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-info" role="progressbar" style="width:<?php echo number_format($totalPaidPerc, 2); ?>%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
             </div>
@@ -90,11 +96,17 @@
       <div class="card-body">
         <div class="row no-gutters align-items-center">
           <div class="col mr-2">
-            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Requests</div>
-            <div class="h5 mb-0 font-weight-bold text-gray-800">0</div>
+            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Amount</div>
+            <div class="h5 mb-0 font-weight-bold text-gray-800">
+              <?php
+                while($amount= mysqli_fetch_array($total)){
+                  echo !empty($amount['total']) ? $amount['total'] : 0;
+                }
+              ?>
+            </div>
           </div>
           <div class="col-auto">
-            <i class="fas fa-comments fa-2x text-gray-300"></i>
+            <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
           </div>
         </div>
       </div>

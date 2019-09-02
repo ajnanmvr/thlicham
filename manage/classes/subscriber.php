@@ -21,6 +21,8 @@ class Subscriber{
     public $payment;
     public $promo;
 
+    public $subscriber_id;
+
     public static function query($sql){
         global $db;
 
@@ -50,6 +52,17 @@ class Subscriber{
         return self::query("SELECT * FROM subscribers WHERE type = 'digital'");
     }
 
+    public static function activePrntSubs(){
+        global $db;
+        return self::query("SELECT * FROM subscribers s INNER JOIN subscription sb ON s.id = sb.subscriber_id WHERE sb.status = 'active' AND s.type='print'");
+    }
+
+    public static function activeDgtSubs(){
+        global $db;
+        return self::query("SELECT * FROM subscribers s INNER JOIN subscription sb ON s.id = sb.subscriber_id WHERE sb.status = 'active' AND s.type='digital'");
+    }
+
+
     public static function findById($id){
         global $db;
         return self::query("SELECT * FROM subscribers WHERE id=". $id);
@@ -74,12 +87,38 @@ class Subscriber{
         return array_key_exists($userColumn, $object);
     }
 
+    public static function verifyEmail($email){
+        global $db;
+
+        $sql = "SELECT * FROM subscribers WHERE email = '{$email}'";
+        $results = $db->query($sql);
+        
+        if($results->num_rows > 1){
+            return false;
+        }else{
+            return true;
+        }
+    }
+
+    public static function verifyPhone($phone){
+        global $db;
+
+        $sql = "SELECT * FROM subscribers WHERE phone = '{$phone}'";
+        $results = $db->query($sql);
+
+        if($results->num_rows > 1){
+            return false;
+        }else{
+            return true;
+        }
+    }
+
     //create 
     public function create(){
         global $db;
         
         date_default_timezone_set('Asia/Kolkata');
-        $date = date('d-m-Y h:i:s');
+        $date = date('Y-m-d h:i:s');
 
 
         $name = $db->escapeString($this->name);
@@ -100,6 +139,8 @@ class Subscriber{
 
         $sql = "INSERT INTO subscribers (name, so, house, place, email, phone, district, rms, post, pincode, type, duration, period, total, created_at, promo)";
         $sql .= " VALUES ('{$name}', '{$so}', '{$house}', '{$place}', '{$email}', '{$phone}', '{$district}', '{$rms}', '{$post}', '{$pincode}', '{$type}', '{$duration}', '{$period}', '{$total}', '{$date}', '{$promo}')";
+
+        
 
         if($db->query($sql)){
             $this->id = $db->inserted_id();
@@ -171,7 +212,22 @@ class Subscriber{
             while($row = mysqli_fetch_array($results)){
                 $rms = $row['rms'];
             }
+
+            
     
+            $update = "UPDATE subscribers SET rms = '{$rms}' WHERE id = {$id}";
+    
+            $db->query($update);
+    
+            if(mysqli_affected_rows($db->connection) == 1){
+                return true;
+            }else{
+                return false;
+            }
+        }else{
+
+            $rms = "NULL";
+
             $update = "UPDATE subscribers SET rms = '{$rms}' WHERE id = {$id}";
     
             $db->query($update);

@@ -18,9 +18,32 @@
  $created_at = "";
  $payment = "";
 
+  $payment_date = "";
+  $subscription_date = "";
+  $expiry_date = "";
+  $credits = "";
+  $credits_left = "";
+  $status = "";
+
 if(isset($_GET['id'])){
     $id = $_GET['id'];
     $subscriber = Subscriber::findById($id);
+    $subscription = Subscription::getSubscription($id);
+    $payment_method = Subscription::getMethod($id);
+    $issues = $db->query("SELECT * FROM dispatch_history WHERE subscriber_id = {$id}");
+
+    while($row = mysqli_fetch_array($subscription)){
+      $payment_date = $row['payment_date'];
+      $subscription_date = $row['subscription_date'];
+      $expiry_date = $row['expiry_date'];
+      $credits = $row['credits'];
+      $credits_left = $row['credits_left'];
+      $status = $row['status'];
+    }
+
+    while($mrow = mysqli_fetch_array($payment_method)){
+      $pmethod = $mrow['name'];
+    }
 
     foreach($subscriber as $sub){
       $name = $sub->name;
@@ -58,15 +81,7 @@ if(isset($_GET['id'])){
 
     }
 
-
-    $start = strtotime($created_at);
-    $end = strtotime("2020-05-06");
-
-    $diff = abs($start - $end);
-
-    $years = floor($diff / (365*60*60*24));
-
-    $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
+  
     
 
 
@@ -83,6 +98,26 @@ if(isset($_GET['id'])){
 
 <!-- Begin Page Content -->
 <div class="container-fluid">
+  <style>
+      .issues{
+      height: 250px;
+      overflow-y: scroll;
+  }
+
+  .issues ol{
+      padding: 0;
+  }
+
+  .issues ol li {
+
+      display: block;
+      padding: 5px 5px 5px 10px;
+      background: #f5f5f5;
+      margin: 5px;
+      border-left: 3px solid #555;
+
+  }
+  </style>
 
 
 <!-- Page Heading -->
@@ -140,20 +175,22 @@ if(isset($_GET['id'])){
           </tr>
           <tr>
             <th>Date</th>
-            <td><?php echo date("d-m-Y", strtotime($created_at)); ?></td>
+            <td><?php echo !empty($subscription_date) ? $subscription_date : 'NULL'; ?></td>
             <th>Validity</th>
-            <td><?php echo date("Y-m-d", strtotime($created_at)); ?></td>
+            <td><?php echo !empty($expiry_date) ? $expiry_date : 'NULL'; ?></td>
           </tr>
           <tr>
             <th>Status</th>
-            <td>Not active</td>
+            <td><span class="badge <?php echo $status == 'active' ? 'badge-success' : 'badge-danger' ?>"><?php echo !empty($status) ? ucfirst($status) : 'No Subscription'; ?></span></td>
             <th>Credits</th>
-            <td>0</td>
+            <td><?php echo !empty($credits_left) ? $credits_left : '0'; ?> /<?php echo !empty($credits) ? $credits : 'NULL'; ?> Left</td>
           </tr>
         </table>
       </div>
       <div class="card-footer"></div>
     </div>
+
+    <div class="row">
 
     <?php
         if(!empty($promo)){
@@ -169,7 +206,7 @@ if(isset($_GET['id'])){
 
           if($insts->num_rows >= 1){
           ?>
-        <div class="row">
+        
         <div class="col-md-6">
           <div class="card shadow mb-4">
             <div class="card-header">
@@ -193,9 +230,36 @@ if(isset($_GET['id'])){
             </div>
           </div>
         </div>
-        </div>
+        
         <?php } }?>
 
+        <?php
+
+          if($issues->num_rows >= 1){ ?>
+          <div class="col-md-6">
+            <div class="card shadow mb-4">
+              <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-secondary">Issues <span class="badge badge-secondary"><?php echo $issues->num_rows; ?></span></h6>
+              </div>
+              <div class="card-body issues">
+                <ol>
+                  <?php 
+                    foreach($issues as $issue){
+                      $issuesName = Issue::findById($issue['issue_id']);
+                      // print_r($issuesName->month);
+                      echo '<li>'.$issuesName->month.' '.$issuesName->year.'</li>';
+                      
+                    }
+                    
+                      
+                    
+                  ?>
+                </ol>
+              </div>
+            </div>
+          </div>
+        <?php  } ?> 
+      </div>
   </div>
   <div class="col-md-4">
     <div class="card shadow mb-4">
@@ -253,12 +317,16 @@ if(isset($_GET['id'])){
             <td><span class="small"><i class="fas fa-rupee-sign fa-fw"></i></span><?php echo $total; ?></td>
           </tr>
           <tr>
+            <th>Method</th>
+            <td><?php echo !empty($pmethod) ? ucfirst($pmethod) : 'NULL'; ?></td>
+          </tr>
+          <tr>
             <th>Tax ID</th>
             <td>NULL</td>
           </tr>
           <tr>
             <th>Date</th>
-            <td>NULL</td>
+            <td><?php echo !empty($payment_date) ? date('d-m-Y', strtotime($payment_date)) : 'NULL'; ?></td>
           </tr>
         </table>
       </div>

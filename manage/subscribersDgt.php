@@ -75,6 +75,32 @@ if(isset($_GET['deleted'])){
                   </tfoot>
                   <tbody>
                     <?php 
+                    if(isset($_GET['active'])){
+                      $i = 1;
+                      $subscribers = Subscriber::activeDgtSubs();
+
+                      echo count($subscribers);
+
+                      if(count($subscribers) >= 1){
+                      foreach($subscribers as $sub){
+                        ?>
+                      <tr>
+                        <td><?php echo $i; ?></td>
+                        <td><?php echo $sub->name ?></td>
+                        <td><?php echo $sub->phone ?></td>
+                        <td><?php echo $sub->email ?></td>
+                        <td><span class="badge badge-primary"><?php echo ucfirst($sub->type) ?> </span> <?php echo $sub->period ." "; ?> <?php echo $sub->period > 1 ? $sub->duration."s" : $sub->duration ?></td>
+                        <td class="small"><?php echo date('d F, Y', strtotime($sub->created_at)); ?></td>
+                        <td><?php echo $sub->payment == 0 ? '<span class="badge badge-danger">Not Payed</span>' : '<span class="badge badge-success">Payed</span>' ?></td>
+                        <td><a title="View <?php echo $sub->name ?>" href="subscribers/view.php?id=<?php echo $sub->id; ?>" class="icon-circle bg-primary"><i class="fa fa-eye text-white"></i></a></td>
+                        <td><a title="Edit <?php echo $sub->name ?>" href="subscribers/edit.php?id=<?php echo $sub->id; ?>" class="icon-circle bg-info"><i class="fa fa-edit text-white"></i></a></td>
+                      </tr>
+                      <?php $i++;   } }else{
+                        echo '<tr>
+                          <td colspan="10" class="text-center">No data</td>
+                        </tr>';
+                      }
+                    }else{
                         $i = 1;
                         $subscribers = Subscriber::allDgtSubscribers();
 
@@ -99,6 +125,7 @@ if(isset($_GET['deleted'])){
                         <td colspan="10" class="text-center">No data</td>
                        </tr>';
                      }
+                    }
                     ?>
                   </tbody>
                 </table>

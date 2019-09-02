@@ -73,7 +73,34 @@ if(isset($_GET['deleted'])){
                     </tr>
                   </tfoot>
                   <tbody>
-                    <?php 
+                    <?php
+                    
+                      if(isset($_GET['active'])){
+                        $i = 1;
+                        $subscribers = Subscriber::activePrntSubs();
+
+                        if(count($subscribers) >= 1){
+                        foreach($subscribers as $subscriber){?>
+                        <tr>
+                          <td><?php echo $i; ?></td>
+                          <td><?php echo $subscriber->name ?></td>
+                          <td><?php echo $subscriber->phone ?></td>
+                          <td><?php echo $subscriber->email ?></td>
+                          <td><span class="badge badge-primary"><?php echo ucfirst($subscriber->type) ?> </span> <?php echo $subscriber->period ." "; ?> <?php echo $subscriber->period > 1 ? $subscriber->duration."s" : $subscriber->duration ?></td>
+                          <td class="small"><?php echo date('d F, Y', strtotime($subscriber->created_at)); ?></td>
+                          <td><?php echo $subscriber->payment == 0 ? '<span class="badge badge-danger">Not Payed</span>' : '<span class="badge badge-success">Payed</span>' ?></td>
+                          <td><a title="View <?php echo $subscriber->name ?>" href="subscribers/view.php?id=<?php echo $subscriber->id; ?>" class="icon-circle bg-primary"><i class="fa fa-eye text-white"></i></a></td>
+                          <td><a title="Edit <?php echo $subscriber->name ?>" href="subscribers/edit.php?id=<?php echo $subscriber->id; ?>" class="icon-circle bg-info"><i class="fa fa-edit text-white"></i></a></td>
+                        </tr>
+                     <?php $i++;   } }else{
+                       echo '<tr>
+                        <td colspan="10" class="text-center">No data</td>
+                       </tr>';
+                     }
+
+                      }else{
+
+                      
                         $i = 1;
                         $subscribers = Subscriber::allPrtSubscribers();
 
@@ -95,6 +122,7 @@ if(isset($_GET['deleted'])){
                         <td colspan="10" class="text-center">No data</td>
                        </tr>';
                      }
+                      }
                     ?>
                   </tbody>
                 </table>

@@ -1,5 +1,4 @@
 <?php include('../includes/head.php'); ?>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-autocomplete/1.0.7/jquery.auto-complete.min.css">
 
 <?php
 
@@ -20,19 +19,29 @@ if(isset($_POST['submit'])){
     $subscriber->total = trim($_POST['total']);
     $subscriber->promo = trim($_POST['promoCode']);
 
-    $url = "";
+    $_SESSION['pincode'] = trim($_POST['pincode']);
 
-    if($_POST['type'] == 'print'){
-        $url = "subscribers.php";
+    $url = "subscribers/pay.php";
+
+    if(Subscriber::verifyPhone($_POST['phone']) == false || Subscriber::verifyEmail($_POST['email']) == false){
+        if(!Subscriber::verifyPhone($_POST['phone']) && !Subscriber::verifyEmail($_POST['email'])){
+            redirect($_SERVER['PHP_SELF']. "?error=enp");
+        }elseif(!Subscriber::verifyPhone($_POST['phone']) == false){
+            redirect($_SERVER['PHP_SELF']. "?error=phone");
+        }elseif(!Subscriber::verifyEmail($_POST['email']) == false){
+            redirect($_SERVER['PHP_SELF']. "?error=email");
+        }
     }else{
-        $url = "subscribersDgt.php";
+        if($subscriber->create()){
+            $insert_id = $db->inserted_id();
+            Subscriber::updateRms($_SESSION['pincode'], $insert_id);
+            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url."?id=".$insert_id);
+        }else{
+            unset($_SESSION['pincode']);
+            redirect($_SERVER['PHP_SELF']. "?failed");
+        }
     }
 
-    if($subscriber->create()){
-        redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url."?added");
-    }else{
-        redirect($_SERVER['PHP_SELF']. "?failed");
-    }
 
     
 
@@ -77,8 +86,39 @@ if(isset($_POST['submit'])){
 <!-- Content Row -->
 
 <!-- <div class="row"></div> -->
+
 <div class="row">
   <div class="col-md-8">
+  <div class="errors w-100">
+            <?php
+                if(isset($_GET['error'])){
+                    if($_GET['error'] == 'email'){
+                        echo '<div class="alert alert-danger">
+                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                        <strong>Error!</strong> The email address you have entered is already registered.
+                    </div>';
+                    }elseif($_GET['error'] == 'phone'){
+                        echo '<div class="alert alert-danger">
+                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                        <strong>Error!</strong> The mobile number you have entered is already registered.
+                    </div>';
+                    }elseif($_GET['error'] == 'enp'){
+                        echo '<div class="alert alert-danger">
+                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                        <strong>Error!</strong> The email address you have entered is already registered.
+                    </div>';
+                        echo '<div class="alert alert-danger">
+                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                        <strong>Error!</strong> The mobile number you have entered is already registered.
+                    </div>';
+                    }else{
+                        echo '';
+                    }
+
+                }
+            ?>
+            
+        </div>
     <div class="card shadow mb-4">
       <div class="card-header">
         <h6 class="m-0 font-weight-bold text-primary">New subscriber</h6>
@@ -226,13 +266,6 @@ if(isset($_POST['submit'])){
 </div>
 
 <?php include('../includes/footer.php'); ?>
-
-<script>
-    $('#pincode').autocomplete({
-	 serviceUrl: 'autopin.php'
-    });
-
-</script>
 
 <script>
   $(function(){

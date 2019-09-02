@@ -4,7 +4,7 @@
   <div id="wrapper">
 
     <!-- Sidebar -->
-    <ul class="navbar-nav bg-gradient-secondary sidebar sidebar-dark accordion" id="accordionSidebar">
+    <ul class="navbar-nav bg-gray-900 sidebar sidebar-dark accordion" id="accordionSidebar">
 
       <!-- Sidebar - Brand -->
       <a class="sidebar-brand d-flex align-items-center justify-content-center" target="_blank" href="http://subscribe.thelicham.com">
@@ -42,11 +42,13 @@
         <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
           <div class="bg-white py-2 collapse-inner rounded">
             <h6 class="collapse-header">Print edition:</h6>
+            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers/create.php">New subscriber</a>
             <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers.php">All subscribers</a>
             <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers.php?active">Active subscribers</a>
           </div>
           <div class="bg-white py-2 collapse-inner rounded">
             <h6 class="collapse-header">Digital edition:</h6>
+            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers/create.php">New subscriber</a>
             <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribersDgt.php">All subscribers</a>
             <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribersDgt.php?active">Active subscribers</a>
           </div>
@@ -56,17 +58,37 @@
       <!-- Pincodes -->
 
       <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true" aria-controls="collapseTwo">
-          <i class="fas fa-fw fa-sort-numeric-down"></i>
-          <span>Pincodes</span>
-        </a>
-        <div id="collapseThree" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">All</h6>
-            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/pincodes.php">All pincodes</a>
-          </div>
-        </div>
+        <a class="nav-link" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/pincodes.php">
+          <i class="fas fa-sort-numeric-down"></i>
+          <span>Pincodes</span></a>
       </li>
+
+      <!-- Dispatch -->
+
+      <li class="nav-item">
+        <a class="nav-link" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/dispatch.php">
+          <i class="fas fa-fw fa-truck"></i>
+          <span>Dispatch</span></a>
+      </li>
+
+      <!-- Print -->
+
+      <li class="nav-item">
+        <a class="nav-link" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/printMgmt.php">
+          <i class="fas fa-fw fa-print"></i>
+          <span>Print</span></a>
+      </li>
+
+      
+      <!-- Issues -->
+
+      <li class="nav-item">
+        <a class="nav-link" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/issues.php">
+          <i class="fas fa-fw fa-file"></i>
+          <span>Issues</span></a>
+      </li>
+
+
 
       
 
@@ -87,8 +109,7 @@
         <div id="collapseUtilities" class="collapse" aria-labelledby="headingUtilities" data-parent="#accordionSidebar">
           <div class="bg-white py-2 collapse-inner rounded">
             <h6 class="collapse-header">Items:</h6>
-            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/gallery/gallery.php">Gallery</a>
-            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/insti.php">Institution</a>
+            <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/insti.php">Institutions</a>
           </div>
         </div>
       </li>
@@ -129,10 +150,15 @@
 
       <!-- Divider -->
       <hr class="sidebar-divider d-none d-md-block">
+      
 
       <!-- Sidebar Toggler (Sidebar) -->
       <div class="text-center d-none d-md-inline">
         <button class="rounded-circle border-0" id="sidebarToggle"></button>
+      </div>
+
+      <div class="mt-3 text-center">
+        <span class="badge badge-pill badge-secondary">v 1.0</span>
       </div>
 
     </ul>
