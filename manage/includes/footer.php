@@ -32,7 +32,7 @@
         <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
         <div class="modal-footer">
           <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-          <a class="btn btn-primary" href="logout.php">Logout</a>
+          <a class="btn btn-primary" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/logout.php">Logout</a>
         </div>
       </div>
     </div>
@@ -54,6 +54,14 @@
   <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/Chart.min.js"></script>
   <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/jquery.dataTables.min.js"></script>
   <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/dataTables.bootstrap4.min.js"></script>
+
+  <script>
+    $(function(){
+      $('form').submit(function() {
+        $(this).find("button[type='submit'], input[type='submit']").prop('disabled',true);
+      });
+    });
+  </script>
 
   <!-- Page level custom scripts -->
 

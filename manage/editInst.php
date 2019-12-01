@@ -1,4 +1,5 @@
 <?php include('includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("login.php"); } ?>
 
 <?php 
 if(isset($_GET['id'])){

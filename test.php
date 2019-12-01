@@ -97,10 +97,14 @@
 
         require_once('db.php');
 
-        $subscribers = $db->query("SELECT * FROM subscribers");
+        // $subscribers = $db->query("SELECT * FROM subscribers");
 
-        foreach($subscribers as $subscriber){
-               echo $subscriber['id'];
+        // foreach($subscribers as $subscriber){
+        //        echo $subscriber['id'];
+        // }
+        $total = $db->query("SELECT COUNT(*) as total FROM subscribers");
+        foreach($total as $count){
+                echo $count['total'];
         }
 
     

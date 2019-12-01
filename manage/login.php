@@ -17,7 +17,7 @@ if(isset($_POST['login'])){
     $session->logIn($user);
     redirect("index.php");
   }else{
-    $message = "Username or Password were incorrect";
+    $message = '<span class="text-danger text-center d-block">Username or Password was incorrect</span>';
   }
 
 }else{
@@ -71,6 +71,9 @@ if(isset($_POST['login'])){
                     <h1 class="h4 text-gray-900 mb-4">Thelicham Monthly <small>Subscribers</small></h1>
                   </div>
                   <form class="user" action="" method="POST" role="form">
+                    <div class="form-group">
+                      <?php echo $message; ?>
+                    </div>
                     <div class="form-group">
                       <input type="text" class="form-control form-control-user" name="username" id="username" aria-describedby="UsernameHelp" placeholder="Enter Username">
                     </div>

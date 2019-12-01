@@ -1,20 +1,33 @@
 <?php
 
-class Subscription {
+class Subscription extends Model {
+    public $id;
     public $subscriber_id;
     public $method_id;
+    public $ref_no;
     public $payment_date;
     public $subscription_date;
     public $expiry_date;
     public $credits;
     public $credits_left;
-    public $status = "not active";
+    public $status = 0;
 
-    function __construct()
-    {
-        self::checkSubscription();
+    protected static $db_table = "subscriptions";
+    protected static $db_table_fields = array('subscriber_id', 'method_id', 'ref_no', 'payment_date', 'subscription_date', 'expiry_date', 'credits', 'credits_left', 'status');
+
+    // function __construct()
+    // {
+    //     self::checkSubscription();
+    //     self::removeSubscriptionNotPayed();
+    // }
+
+
+    public static function findBySubscriberId($subId){
+        $result = self::query("SELECT * FROM ".self::$db_table." WHERE subscriber_id = {$subId}");
+
+        return !empty($result) ? array_shift($result) : false;
     }
-
+    
     //update payment info
     public static function makePayment($subId){
         global $db;
@@ -29,13 +42,15 @@ class Subscription {
 
     //add subscription
     public static function addSubscription($subId, $method_id, $period, $duration){
-        global $db;
 
         date_default_timezone_set('Asia/Kolkata');
+
+        $timestamp = Database::now(); 
+
         $now = date('Y-m-d', strtotime('now'));
 
         $credits = 0;
-        $status = 'not active';
+        $status = 0;
 
         $date = new DateTime($now);
 
@@ -56,30 +71,41 @@ class Subscription {
         $credits = $months;
 
         if($credits >= 1){
-            $status = 'active';
+            $status = 1;
         }
+
+    
+        $subscription = new self;
+        $subscription->subscriber_id = $subId;
+        $subscription->method_id = $method_id;
+        $subscription->payment_date = $timestamp;
+        $subscription->subscription_date = $newDate;
+        $subscription->expiry_date = $exp_date;
+        $subscription->credits = $credits;
+        $subscription->credits_left = $credits;
+        $subscription->status = $status;
+
         
-
-        $sql = "INSERT INTO subscription (subscriber_id, method_id, subscription_date, expiry_date, credits, credits_left,status) ";
-        $sql .= "VALUES({$subId}, {$method_id}, '{$newDate}', '{$exp_date}', {$credits}, {$credits}, '{$status}')";
-
-        if($db->query($sql)){
+        if($subscription->create()){
             self::makePayment($subId);
             return true;
         }else{
             return false;
         }
-
+        
     }
+    
+
 
     public static function updateSubscription($subId, $method_id, $period, $duration){
         global $db;
-
         date_default_timezone_set('Asia/Kolkata');
+
+        $timestamp = Database::now(); 
         $now = date('Y-m-d', strtotime('now'));
 
         $credits = 0;
-        $status = 'not active';
+        $status = 0;
 
         $date = new DateTime($now);
 
@@ -100,23 +126,40 @@ class Subscription {
         $credits = $months;
 
         if($credits >= 1){
-            $status = 'active';
+            $status = 1;
         }
 
-        $sql = "UPDATE subscription SET method_id = {$method_id}, expiry_date = '{$exp_date}', credits = {$credits}, credits_left = {$credits}, status = '{$status}' ";
-        $sql .= "WHERE subscriber_id = {$subId}";
+        $subscriptionId = self::getSubscriptionId($subId);
 
-        $db->query($sql);
+        $subscription = self::findById($subscriptionId->id);
+        $subscription->subscriber_id = $subId;
+        $subscription->method_id = $method_id;
+        $subscription->payment_date = $timestamp;
+        $subscription->subscription_date = $newDate;
+        $subscription->expiry_date = $exp_date;
+        $subscription->credits = $credits;
+        $subscription->credits_left = $credits;
+        $subscription->status = $status;
+
+        $subscription->update();
 
         return mysqli_affected_rows($db->connection) == 1 ? true : false;
     }
 
+    public static function getSubscriptionId($subId){
+        global $db;
+        $result = self::query("SELECT id FROM subscriptions WHERE subscriber_id = {$subId}");
+
+        return !empty($result) ? array_shift($result) : false;
+    }
+
+
     public static function hasSubscription($subId){
         global $db;
 
-        $results = $db->query("SELECT * FROM subscription WHERE subscriber_id = {$subId} LIMIT 1");
+        $results = $db->query("SELECT * FROM subscriptions WHERE subscriber_id = {$subId} LIMIT 1");
 
-        if($results->num_rows == 1){
+        if($results->num_rows > 0){
             return true;
         }else{
             return false;
@@ -126,7 +169,7 @@ class Subscription {
     public static function removeSubscription($subid){
         global $db;
 
-        $sql = "DELETE FROM subscription WHERE subscriber_id = {$subid}";
+        $sql = "DELETE FROM subscriptions WHERE subscriber_id = {$subid}";
 
         if($db->query($sql)){
             return true;
@@ -138,7 +181,7 @@ class Subscription {
     public static function getSubscription($subId){
         global $db;
 
-        $sql = "SELECT * FROM subscription WHERE subscriber_id = {$subId}";
+        $sql = "SELECT * FROM subscriptions WHERE subscriber_id = {$subId}";
 
         $results = $db->query($sql);
 
@@ -148,7 +191,7 @@ class Subscription {
     public static function checkSubscriptionById($subId){
         global $db;
 
-        $results = $db->query("SELECT * FROM subscription WHERE subscriber_id = {$subId}");
+        $results = $db->query("SELECT * FROM subscriptions WHERE subscriber_id = {$subId}");
 
         if($results->num_rows == 1){
             while($row = mysqli_fetch_array($results)){
@@ -156,7 +199,7 @@ class Subscription {
             }
 
             if($credits_left >= 1){
-                $db->query("UPDATE subscription SET status = 'active' WHERE subscriber_id = {$subId}");
+                $db->query("UPDATE subscription SET status = 1 WHERE subscriber_id = {$subId}");
 
                 if(mysqli_affected_rows($db->connection) == 1){
                     return true;
@@ -164,7 +207,7 @@ class Subscription {
                     return false;
                 }
             }else{
-                $db->query("UPDATE subscription SET status = 'not active' WHERE subscriber_id = {$subId}");
+                $db->query("UPDATE subscriptions SET status = 0 WHERE subscriber_id = {$subId}");
 
                 if(mysqli_affected_rows($db->connection) == 1){
                     return true;
@@ -186,6 +229,40 @@ class Subscription {
         }
     }
 
+    public static function checkPaymentById($subId){
+        global $db;
+        $result = $db->query("SELECT payment FROM subscribers WHERE id = {$subId}");
+
+        if($result->num_rows >= 1){
+            while($row = mysqli_fetch_array($result)){
+                $payment = $row['payment'];
+            }
+
+            return $payment;
+        }else{
+            return false;
+        }
+    }
+
+    public static function removeSubscriptionNotPayed(){
+        global $db;
+
+        $subscribers = Subscriber::allSubscribers();
+
+        foreach($subscribers as $subscriber){
+          $id = $subscriber->id;
+          $payment = $subscriber->payment;
+        }
+        
+        if($payment == 0){
+            if($db->query("DELETE FROM subscriptions WHERE subscriber_id = {$id}")){
+              return true;
+            }else{
+              return false;
+            }
+          }
+    }
+
     // all payment methods
     public static function paymentMethods(){
         global $db;
@@ -198,7 +275,7 @@ class Subscription {
     public static function getMethod($subId){
         global $db;
 
-        $results = $db->query("SELECT m.name FROM payment_methods m INNER JOIN subscription s ON s.method_id = m.id WHERE s.subscriber_id = {$subId}");
+        $results = $db->query("SELECT m.name FROM payment_methods m INNER JOIN subscriptions s ON s.method_id = m.id WHERE s.subscriber_id = {$subId}");
 
         return $results;
     }
@@ -206,7 +283,7 @@ class Subscription {
     public static function totalAmount(){
         global $db;
 
-        $sql = "SELECT SUM(sb.total) as total FROM subscribers sb INNER JOIN subscription sc ON sb.id = sc.subscriber_id WHERE sc.status = 'active'";
+        $sql = "SELECT SUM(sb.total) as total FROM subscribers sb INNER JOIN subscriptions sc ON sb.id = sc.subscriber_id WHERE sc.status = 1 AND sb.payment = 1";
 
         $result = $db->query($sql);
         return $result;
@@ -214,70 +291,129 @@ class Subscription {
 
     // dispatching 
     public static function dispatch($subId){
+
+        $subscription = self::findBySubscriberId($subId);
+        
+        if($subscription){
+            $credits_left = $subscription->credits_left;
+        }else{
+            return false;
+        }
+
+        if($credits_left > 0){
+            $credits_left--;
+
+        //udpate into the database
+            $subscription->credits_left = $credits_left;
+            if($subscription->update()){
+                return true;
+            }else{
+                return false;
+            }
+
+        }else{
+            false;
+        }
+
+    }
+
+    // public static function groupDispatch($issue_id){
+    //     global $db;
+
+    //     $subscribers = Subscriber::getActive('print');
+    //     if($subscribers && count($subscribers) > 0){
+    //         // dispatch
+    //         foreach($subscribers as $subscriber){
+    //             if(self::dispatch($subscriber->id)){
+    //                 $dispatch = new Dispatch();
+    //                 $dispatch->subscriber_id = $subscriber->id;
+    //                 $dispatch->issue_id = $issue_id;
+    //                 $dispatch->type = 'group';
+    //                 $dispatch->date = $db->now();
+    //                 if($dispatch->save()){
+    //                     return true;
+    //                 }else{
+    //                     return false;
+    //                 }
+    //             }else{
+    //                 return false;
+    //             }
+    //         }
+    //     }
+    // }
+
+    public static function updateCredits($subId, $credits){
         global $db;
-        
-        $sql = "SELECT credits_left FROM subscription WHERE subscriber_id = {$subId}";
 
-        $result = $db->query($sql);
-        
-        if($result){
-            if($result->num_rows >= 1){
+        $db->query("UPDATE subscriptions SET credits_left = {$credits} WHERE subscriber_id = {$subId}");
 
-                while($row = mysqli_fetch_array($result)){
-                    $credits_left = $row['credits_left'];
-                }
-                
-                $credits_left--;
-        
-                //udpate into the database
-                self::updateCredits($subId, $credits_left);
+        return mysqli_affected_rows($db->connection) == 1 ? true : false;
+
+    }
+
+    // public static function dispatchLog($subId, $issueId, $type){
+    //     global $db;
+
+    //     $date = $db->now();
+
+    //     $dispatch = new Dispatch();
+    //     $dispatch->subscriber_id = $subId;
+    //     $dispatch->issue_id = $issueId;
+    //     $dispatch->type = $type;
+    //     $dispatch->date = $date;
+
+    //     if($dispatch->save()){
+    //         return true;
+    //     }else{
+    //         return false;
+    //     }
+    // }
+
+    public static function getDispatchLog(){
+        return Dispatch::all();
+    }
+
+    public static function withdrawDispatch($did, $subId){
+        global $db;
+        // delete from dispatch log
+        $dispatch = Dispatch::findById($did);
+        if($dispatch->delete()){
+            //re-fill withdrawn issues as credits back to subscriber
+            // get credits left
+            $subscription = self::getSubscription($subId);
+            foreach($subscription as $credits){
+                $credits_left = $credits['credits_left'];
+            }
+            $credits_left++;
+            
+            //update new credit value to db
+            if(self::updateCredits($subId, $credits_left)){
+                return true;
             }else{
                 return false;
             }
         }else{
             return false;
         }
-        
-       
 
     }
 
-    public static function updateCredits($subId, $credits){
+    //get last date of dispatch log
+    public static function getDispatchLogDate($issue_id, $type){
         global $db;
-
-        $db->query("UPDATE subscription SET credits_left = {$credits} WHERE subscriber_id = {$subId}");
-
-        return mysqli_affected_rows($db->connection) == 1 ? true : false;
-
-    }
-
-    public static function dispatchLog($subId, $issueId, $type){
-        global $db;
-
-        date_default_timezone_set('Asia/Kolkata');
-        $date = date('Y-m-d h:i:s');
-
-
-        $sql = "INSERT INTO dispatch_history(subscriber_id, issue_id, type, date) ";
-        $sql .= "VALUES({$subId}, {$issueId}, '{$type}', '{$date}')";
-
-        if($db->query($sql)){
-            return true;
-        }else{
-            return false;
+        $sql= "SELECT date FROM dispatch_history WHERE issue_id = {$issue_id} AND type= '{$type}' ORDER BY date DESC LIMIT 1";
+        $result = $db->query($sql);
+        if($result->num_rows == 1){
+            foreach($result as $date){
+                $date = $date['date'];
+            }
+            return $date;
         }
-    }
-
-    public static function getDispatchLog(){
-        global $db;
-
-        $sql = "SELECT * FROM dispatch_history WHERE type = 'personal'";
-        return $db->query($sql);
     }
 
 
 } // End of class Subscription
 
-$subscription = new Subscription();
+// $subscription = new Subscription();
 
 ?>

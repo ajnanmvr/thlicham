@@ -1,4 +1,6 @@
 <?php include('../includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("../login.php"); } ?>
+
 <?php
  $id = "";
  $name = "";
@@ -30,45 +32,54 @@ if(isset($_GET['id'])){
     $subscriber = Subscriber::findById($id);
     $subscription = Subscription::getSubscription($id);
     $payment_method = Subscription::getMethod($id);
-    $issues = $db->query("SELECT * FROM dispatch_history WHERE subscriber_id = {$id}");
 
-    while($row = mysqli_fetch_array($subscription)){
-      $payment_date = $row['payment_date'];
-      $subscription_date = $row['subscription_date'];
-      $expiry_date = $row['expiry_date'];
-      $credits = $row['credits'];
-      $credits_left = $row['credits_left'];
-      $status = $row['status'];
+    if(Subscription::checkPaymentById($id) == 0){
+      Subscription::removeSubscription($id);
+    }
+
+    $issues = $db->query("SELECT * FROM dispatch_history WHERE subscriber_id = {$id} AND type='group'");
+    $issuesprs = $db->query("SELECT * FROM dispatch_history WHERE subscriber_id = {$id} AND type='personal'");
+
+    if($subscription){
+      while($row = mysqli_fetch_array($subscription)){
+        $payment_date = $row['payment_date'];
+        $subscription_date = $row['subscription_date'];
+        $expiry_date = $row['expiry_date'];
+        $credits = $row['credits'];
+        $credits_left = $row['credits_left'];
+        $status = $row['status'];
+        $tax_id = $row['tax_id'];
+      }
     }
 
     while($mrow = mysqli_fetch_array($payment_method)){
       $pmethod = $mrow['name'];
     }
 
-    foreach($subscriber as $sub){
-      $name = $sub->name;
-      $so = $sub->so;
-      $house = $sub->house;
-      $place = $sub->place;
-      $email = $sub->email;
-      $phone = $sub->phone;
-      $rms = $sub->rms;
-      $district = $sub->district;
-      $post = $sub->post;
-      $pincode = $sub->pincode;
-      $type = $sub->type;
-      $duration = $sub->duration;
-      $period = $sub->period;
-      $total = $sub->total;
-      $created_at = $sub->created_at;
-      $payment = $sub->payment;
-      $promo = $sub->promo;
+
+      $id = $subscriber->id;
+      $name = $subscriber->name;
+      $so = $subscriber->so;
+      $house = $subscriber->house;
+      $place = $subscriber->place;
+      $email = $subscriber->email;
+      $phone = $subscriber->phone;
+      $rms = $subscriber->rms;
+      $district = $subscriber->district;
+      $post = $subscriber->post;
+      $pincode = $subscriber->pincode;
+      $type = $subscriber->type;
+      $duration = $subscriber->duration;
+      $period = $subscriber->period;
+      $total = $subscriber->total;
+      $created_at = $subscriber->created_at;
+      $payment = $subscriber->payment;
+      $promo = $subscriber->promo;
 
 
       if($period >1){
         $duration = $duration."s";
       }
-    }
 
     // update rms automatically
     if(isset($_POST['updaterms'])){
@@ -115,7 +126,22 @@ if(isset($_GET['id'])){
       background: #f5f5f5;
       margin: 5px;
       border-left: 3px solid #555;
-
+      position: relative;
+  }
+  .issues ol li .dt{
+    position: absolute;
+    display:none;
+    right: 5px;
+    top: 0px;
+  }
+  .issues ol li:hover .dt{
+    display: inline;
+  }
+  .issues ol li:hover #ddate{
+    display: none;
+  }
+  .issues .personal{
+    border-color: #36b9cc;
   }
   </style>
 
@@ -133,8 +159,17 @@ if(isset($_GET['id'])){
 <div class="row">
   <div class="col-md-8">
     <div class="card shadow mb-4" id="personal">
-      <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-primary">Personal Info <span class="text-right"><a href="http://<?php echo $_SERVER['HTTP_HOST'] ?>/manage/subscribers/edit.php?id=<?php echo $_GET['id']; ?>" class="small"><i class="fa fa-edit"></i></a></span></h6>
+      <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Personal Info <span class="badge badge-primary">Id: <?php echo $id; ?></span></h6>
+        <div class="dropdown no-arrow">
+          <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+          </a>
+          <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink" x-placement="bottom-end" style="position: absolute; transform: translate3d(-156px, 19px, 0px); top: 0px; left: 0px; will-change: transform;">
+            <div class="dropdown-header">Action:</div>
+            <a href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers/edit.php?id=<?php echo $id; ?>" class="dropdown-item"><i class="fa fa-edit mr-2"></i>Edit</a>
+          </div>
+        </div>
       </div>
       <div class="card-body">
         <div class="prof-pic">
@@ -181,7 +216,7 @@ if(isset($_GET['id'])){
           </tr>
           <tr>
             <th>Status</th>
-            <td><span class="badge <?php echo $status == 'active' ? 'badge-success' : 'badge-danger' ?>"><?php echo !empty($status) ? ucfirst($status) : 'No Subscription'; ?></span></td>
+            <td><span class="badge <?php echo $status == 1 ? 'badge-success' : 'badge-danger' ?>"><?php if(!empty($status)){if($status == 1){echo 'Active';}else{echo 'Not active';}}else{echo 'No subscription';} ?></span></td>
             <th>Credits</th>
             <td><?php echo !empty($credits_left) ? $credits_left : '0'; ?> /<?php echo !empty($credits) ? $credits : 'NULL'; ?> Left</td>
           </tr>
@@ -235,24 +270,43 @@ if(isset($_GET['id'])){
 
         <?php
 
-          if($issues->num_rows >= 1){ ?>
+          if($issues->num_rows >= 1 || $issuesprs->num_rows >= 1){ ?>
           <div class="col-md-6">
             <div class="card shadow mb-4">
               <div class="card-header">
-                <h6 class="m-0 font-weight-bold text-secondary">Issues <span class="badge badge-secondary"><?php echo $issues->num_rows; ?></span></h6>
+                <h6 class="m-0 font-weight-bold text-secondary">Issues <span class="badge badge-secondary"><?php echo $issues->num_rows + $issuesprs->num_rows; ?></span></h6>
               </div>
               <div class="card-body issues">
                 <ol>
                   <?php 
                     foreach($issues as $issue){
                       $issuesName = Issue::findById($issue['issue_id']);
+                      $dispatched = $db->query("SELECT date, type FROM dispatch_history WHERE issue_id = {$issuesName->id} AND subscriber_id = {$id}");
+                      foreach($dispatched as $dd){
+                        $date = $dd['date'];
+                      }
                       // print_r($issuesName->month);
-                      echo '<li>'.$issuesName->month.' '.$issuesName->year.'</li>';
+                      echo '<li>'.$issuesName->month.' '.$issuesName->year.' <span id="ddate" class="float-right"><small><i class="fa fa-truck fa-fw"></i> '.date('Y-m-d', strtotime($date)).'</small></span><div class="dt"><form action="withdrawIssue.php" method="POST"><input type="hidden" name="id" value="'.$issue['id'].'"><input type="hidden" name="subId" value="'.$id.'"><button class="btn" name="withdraw"><i class="fa fa-trash"></i></button></form></div></li>';
+                    }
+                  ?>
+                </ol>
+                <ol>
+                  <?php
+                    if($issuesprs->num_rows >= 1){
+                      echo '<h6>Personal</h6>';
+                    }
+                  ?>
+                  <?php 
+                    foreach($issuesprs as $issueprs){
+                      $issuesName = Issue::findById($issueprs['issue_id']);
+                      $dispatchedp = $db->query("SELECT date, type FROM dispatch_history WHERE issue_id = {$issuesName->id} AND subscriber_id = {$id}");
+                      foreach($dispatchedp as $dp){
+                        $date = $dp['date'];
+                      }
+                      // print_r($issuesName->month);
+                      echo '<li class="personal">'.$issuesName->month.' '.$issuesName->year.' <span id="ddate" class="float-right"><small><i class="fa fa-truck fa-fw"></i> '.date('Y-m-d', strtotime($date)).'</small></span><div class="dt"><form action="withdrawIssue.php" method="POST"><input type="hidden" name="id" value="'.$issueprs['id'].'"><input type="hidden" name="subId" value="'.$id.'"><button class="btn" name="withdraw"><i class="fa fa-trash"></i></button></form></div></li>';
                       
                     }
-                    
-                      
-                    
                   ?>
                 </ol>
               </div>
@@ -322,7 +376,7 @@ if(isset($_GET['id'])){
           </tr>
           <tr>
             <th>Tax ID</th>
-            <td>NULL</td>
+            <td><?php echo !empty($tax_id) ? ucfirst($tax_id) : 'NULL'; ?></td>
           </tr>
           <tr>
             <th>Date</th>

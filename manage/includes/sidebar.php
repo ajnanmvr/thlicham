@@ -32,6 +32,20 @@
       <div class="sidebar-heading">
         Main 
       </div>
+      
+      <?php
+
+        $role = "";
+        if($session){
+          $currentUser = User::findById($session->userId);
+          if($currentUser){
+            $role = $currentUser->is_admin;
+          }
+        }
+
+      ?>
+
+      <?php if($role == 1){ ?>
 
       <!-- Nav Item - Pages Collapse Menu -->
       <li class="nav-item">
@@ -55,6 +69,13 @@
         </div>
       </li>
 
+      <!-- subscription -->
+
+      <li class="nav-item">
+        <a class="nav-link" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscription.php">
+          <i class="fas fa-address-card"></i>
+          <span>Subscriptions</span></a>
+      </li>
       <!-- Pincodes -->
 
       <li class="nav-item">
@@ -114,39 +135,38 @@
         </div>
       </li>
 
-      <!-- Nav Item - Pages Collapse Menu -->
-      <!-- <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages" aria-expanded="true" aria-controls="collapsePages">
-          <i class="fas fa-fw fa-folder"></i>
-          <span>Pages</span>
-        </a>
-        <div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">Login Screens:</h6>
-            <a class="collapse-item" href="login.html">Login</a>
-            <a class="collapse-item" href="register.html">Register</a>
-            <a class="collapse-item" href="forgot-password.html">Forgot Password</a>
-            <div class="collapse-divider"></div>
-            <h6 class="collapse-header">Other Pages:</h6>
-            <a class="collapse-item" href="404.html">404 Page</a>
-            <a class="collapse-item" href="blank.html">Blank Page</a>
+      <?php }else{ 
+        // Restrict pages 
+        $allowed = array('index.php', 'subscribers.php', 'subscribersDgt.php','create.php', 'edit.php', 'view.php', 'delete.php', 'pay.php', 'withdrawIssue.php');
+        if(in_array(basename($_SERVER['PHP_SELF']), $allowed)){
+
+        }else{
+          redirect('index.php');
+        }
+        
+        ?>
+        <!-- Nav Item - Pages Collapse Menu -->
+        <li class="nav-item">
+          <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-users"></i>
+            <span>Subscribers</span>
+          </a>
+          <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+              <h6 class="collapse-header">Print edition:</h6>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers/create.php">New subscriber</a>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers.php">All subscribers</a>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers.php?active">Active subscribers</a>
+            </div>
+            <div class="bg-white py-2 collapse-inner rounded">
+              <h6 class="collapse-header">Digital edition:</h6>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribers/create.php">New subscriber</a>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribersDgt.php">All subscribers</a>
+              <a class="collapse-item" href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/subscribersDgt.php?active">Active subscribers</a>
+            </div>
           </div>
-        </div>
-      </li> -->
-
-      <!-- Nav Item - Charts -->
-      <!-- <li class="nav-item">
-        <a class="nav-link" href="charts.html">
-          <i class="fas fa-fw fa-chart-area"></i>
-          <span>Charts</span></a>
-      </li> -->
-
-      <!-- Nav Item - Tables -->
-      <!-- <li class="nav-item">
-        <a class="nav-link" href="tables.html">
-          <i class="fas fa-fw fa-table"></i>
-          <span>Tables</span></a>
-      </li> -->
+        </li>
+      <?php } ?>
 
       <!-- Divider -->
       <hr class="sidebar-divider d-none d-md-block">

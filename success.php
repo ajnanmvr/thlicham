@@ -1,7 +1,4 @@
 <?php
-session_start();
-
-
 
 
 $status=$_POST["status"];
@@ -99,19 +96,42 @@ $salt="";
                                               $hash = hash("sha512", $retHashSeq);
                                             if ($hash != $posted_hash) {
 
+                                                session_start();
+                                                    $_SESSION['status'] = 1;
 
-                                                echo '<h2 class="form-title">'. $status .'!</h2>
+                                                    echo '<h2 class="form-title">'. $status .'!</h2>    
+                                                    <p class="lead text-center">Your payment has been proccessed successfully! You will be notified through <b>email</b> once subscription is done, please stay tuned.</p>
+                                                    <p class="text-center mt-2">Your Transaction ID for this transaction is <b>'.$txnid.'</b></p>
+                                                    <p class="text-center">We have received a payment of Rs. ' . $amount .'. Thank you!</p>';
 
-                                                <p class="lead text-center">Your payment has been proccessed successfully! You will be notified through <b>email</b> once subscription is done, please stay tuned.</p>
-                                                <p class="text-center mt-2">Your Transaction ID for this transaction is <b>'.$txnid.'</b></p>
-                                                <p class="text-center">We have received a payment of Rs. ' . $amount .'. Thank you!</p>';
-
-                                                echo '<div class="mt-4 info" id="contact_whp">
-                                                <div class="text-center btn-holder">
-                                                    <a href="https://api.whatsapp.com/send?phone=919847333306&text=hi,%20I%20just%20subscribed%20to%20Thelicham%20Monthly%20and%20made%20payment%20of%20'.$amount.'.%20Transaction%20ID%20is%20'.$txnid.'" id="contact" class="btn btn-modern"><i class="fab fa-fw fa-whatsapp"></i> Send on whatsapp</a>
-                                                    <a href="index.php" id="goback"class="btn btn-modern"><i class="fa fa-fw fa-home"></i> Go back</a>
-                                                </div>
-                                            </div>';
+                                                  echo '<div class="mt-4 info" id="contact_whp">
+                                                    <div class="text-center btn-holder">
+                                                        <a href="https://api.whatsapp.com/send?phone=919847333306&text=hi,%20I%20just%20subscribed%20to%20Thelicham%20Monthly%20and%20made%20payment%20of%20'.$amount.'.%20Transaction%20ID%20is%20'.$txnid.'" id="contact" class="btn btn-modern"><i class="fab fa-fw fa-whatsapp"></i> Send on whatsapp</a>
+                                                        <a href="index.php" id="goback" class="btn btn-modern"><i class="fa fa-fw fa-home"></i> Go back</a>
+                                                        <a href="track.php?id='.$_SESSION['sub_id'].'" id="view" class="btn btn-modern"><i class="fa fa-fw fa-eye"></i> View</a>
+                                                    </div>
+                                                </div>';
+                                                 
+                                                if($_SESSION['status'] == 1){
+                                                    require_once('db.php');
+                                                    if(Database::checkSubscription2($_SESSION['sub_id']) === true){
+                                                        if(Database::updateSubscription($_SESSION['sub_id'], $_SESSION['method_id'], $txnid, $_SESSION['period'], $_SESSION['duration'])){
+                                                            session_unset();
+                                                        }else{
+                                                            echo "Subscription failed. Please try again";
+                                                        }
+                                                    }else{
+                                                        if(Database::addSubscription($_SESSION['sub_id'], $_SESSION['method_id'], $txnid, $_SESSION['period'], $_SESSION['duration'])){
+                                                            session_unset();
+                                                        }else{
+                                                            echo "Subscription failed. Please try again";
+                                                        }
+                                                    }
+                                                    
+                                                }
+                                                
+                                                
+                                                
                                                 } else {
                                                     echo "Invalid Transaction. Please try again";
                                                 }
@@ -124,50 +144,8 @@ $salt="";
                 </div>
             </section>
         </main>
-        <footer class="section">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-md">
-                        <div class="logo">
-                            <img src="img/1.png" alt="Thelicham Monthly" width="200">
-                            <p class="small text-muted mt-2">&copy; <?php echo date('Y'); ?> All rights reserved.</p>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                        <div class="footer-head">
-                            <h5>Important links</h5>
-                            <ul class="list-unstyled text-small">
-                                <li><a class="text-muted" href="#">Thelicham Official</a></li>
-                                <li><a class="text-muted" href="#">Articles</a></li>
-                                <li><a class="text-muted" href="#">Stories</a></li>
-                                <li><a class="text-muted" href="#">Special</a></li>
-                                <li><a class="text-muted" href="#">Donate us</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>Locate us</h5>
-                            <div class="text-small text-muted mt-3">
-                                <div class="icon">
-                                    <i class="fa fa-map-marker-alt fa-2x"></i>
-                                    <p>Darul Huda Islamic University <br>
-                                        Kerala,India,676306</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>About</h5>
-                            <p class="text-small text-muted">
-                            Thelicham Monthly is an Islamic cultural magazine in the Malayalam languages published by Darul Huda Islamic University from Kerala State of India.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        
+        <?php include_once('footer.php'); ?>
 
 
     

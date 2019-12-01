@@ -1,0 +1,12 @@
+id,name,so,house,place,email,phone,rms,district,post,pincode,period,type,duration,total,created_at,payment,promo
+12,"Muhammed Adil K",Father,"Najah house",Elampara,adilkednr@gmail.com,"+91 9349384939","THALASSERY RMS",Kannur,Elampara,670595,2,print,year,300,"2019-09-11 18:18:38",1,TH187
+11,ktmsulaim,"Abdul Razak","AL Nooor",Niduvat,ktmsulaim@gmail.com,"+91 8606449968","THALASSERY RMS",Kannur,Narath,670601,8,print,year,960,"2019-10-02 00:00:00",1,TH187
+13,Promo,promtest,pr,prm,promo@thelicham.com,"+91 090900099 ","THALASSERY RMS",PromoDist,P.R.oO,434333,3,print,year,360,"2019-08-26 23:21:27",0,TH0343
+14,Person1,Person123,Hosingal,Placingal,person1@sawebly.com,"+91 123142434","THALASSERY RMS",Distingal,postingal,670601,3,digital,year,400,"2019-09-12 22:19:53",1,TH187
+15,"Ameen ","Abdul rahiman","AL mashoor",Niduvat,ameen@sawebly.com,"+91 7888777378","THALASSERY RMS",Kannur,Narath,670601,1,print,year,150,"2020-01-11 19:26:40",1,TH446
+16,user,asdfa,DFASF,FASDF,admin@sawebly.com,"+91 000000001","Test RMS","Test district",ASDF,000000,1,print,year,120,"2019-11-02 22:19:15",0,TH446
+18,user,"Abdul Razak","AL Nooor",Niduvat,admin@sawebly.com,"+91 000000001 ","THALASSERY RMS","Test district 1",ASDF,670601,1,print,year,150,"2019-09-12 21:52:12",1,
+21,ktmsulaim,"Abdul Razak","AL Nooor",Niduvat,ktmsulaim@gmail.com,"+91 8606449968","THALASSERY RMS",Kannur,Narath,670601,1,print,year,150,"2019-09-12 22:00:54",1,
+22,user,test,test,test,test@test.com,"+91 1234567890","THALASSERY RMS",test,test,670601,1,print,year,150,"2019-12-02 22:32:29",0,
+23,zakariya,"Abdul qader","Marva house",Thalipparamb,zakki@gmail.com,+918606889977,"THALASSERY RMS",Kannur,Thalipparamb,670581,3,print,year,450,"2019-09-12 22:30:20",1,
+24,ameen,"Abdul rahiman","AL mashoor",Niduvat,ameenabdu@hotmail.com,+914399399399,"THALASSERY RMS",Kannur,Narath,670601,2,print,year,300,"2019-09-12 22:34:45",1,

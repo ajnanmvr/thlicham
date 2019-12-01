@@ -1,3 +1,19 @@
+<?php
+    require_once('db.php');
+    //insert new visitor into database
+    
+    $ip = $db::getUserIpAddr();
+
+    //checking whether it is availabe in db
+    $check = $db->query("SELECT ip FROM visitors WHERE ip = '{$ip}'");
+    if($check->num_rows >= 1){
+
+    }else{
+        $db->query("INSERT INTO visitors(ip) VALUES('{$ip}')");
+    }
+    
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -18,13 +34,14 @@
         <link href="https://fonts.googleapis.com/css?family=Lato:300,400,900&display=swap" rel="stylesheet">
         </head>
     <body>
-        <header>
+
+        <header class="fixedheader">
             <section id="prehead">
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-md col-6">
                             <div class="logo">
-                                <img src="img/1.png" alt="Thelicham Monthly" height="80px">
+                                <img src="img/2.png" alt="Thelicham Monthly" height="80px">
                             </div>
                         </div>
                         <div class="col-md col-6">
@@ -56,7 +73,8 @@
                         <div class="col-md-12">
                         <div id="my-carousel" class="carousel slide carousel-fade">
                         <div class="carousel-inner section .embed-responsive embed-responsive-16by9" role="listbox">
-                            <div class="carousel-item active embed-responsive-item">
+                           <h1 class="text-white text-center"><small>WELCOME TO</small><br>THELICHAM SUBSCRIPTION PORTAL</h1>
+                            <!-- <div class="carousel-item active embed-responsive-item">
                                 <div class="display-1 text-center">
                                     <i class="animated zoomIn fa fa-info-circle" style="animation-delay:1s"></i>
                                 </div>
@@ -80,137 +98,35 @@
                                             <a id="btn-big" href="#form" class="btn-modern" title="Subscribe now">Subscribe now</a>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
+                                
                             </div>
-                            <div class="carousel-item embed-responsive-item">
-                            <img class="animated zoomInUp d-block m-auto" style="animation-delay:1s;" src="img/july.jpg" width="200" alt="July 2019">
+                            <!-- <div class="carousel-item embed-responsive-item">
+                            <img class="animated zoomIn d-block m-auto" style="animation-delay:1s;" src="img/july.jpg" width="200" alt="July 2019">
                                 <div class="caption d-md-block mt-4">
                                     <h2 class="animated fadeInUp c-title1" style="animation-delay:1.5s;"><span class="red">get it</span> any way</h2>
                                     <p class="animated fadeInDown c-tag1" style="animation-delay:2s;">Now available in both <b class="red">print</b> and <b class="red">digital</b> format!</p>
                                 </div>
-                            </div>   
+                            </div>    -->
                         </div>
 
-                        <a class="carousel-control-prev" href="#my-carousel" role="button" data-slide="prev">
+                        <!-- <a class="carousel-control-prev" href="#my-carousel" role="button" data-slide="prev">
                             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                             <span class="sr-only">Previous</span>
                         </a>
                         <a class="carousel-control-next" href="#my-carousel" role="button" data-slide="next">
                             <span class="carousel-control-next-icon" aria-hidden="true"></span>
                             <span class="sr-only">Next</span>
-                        </a>
+                        </a> -->
                     </div>
                         </div>
                     </div>
-                    <!-- <div class="row mt-4">
-                        <div class="col-md-4 col-sm-6 col-xs-12">
-                            <div class="box">
-                                <div class="box-header">
-                                    <div class="box-title">
-                                        <h3>single copy</h3>
-                                    </div>
-                                </div>
-                                <div class="box-body">
-                                    <img src="img/mag.jpg" class="img-fluid">
-                                </div>
-                                <div class="box-footer">
-                                    <div class="price">
-                                        <h4><i class="fa fa-rupee-sign small"></i> 12</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 col-sm-6 col-xs-12">
-                            <div class="box pro">
-                                <div class="box-header">
-                                    <div class="box-title">
-                                        <h3>1 year</h3>
-                                    </div>
-                                </div>
-                                <div class="box-body">
-                                    <img src="img/mag.jpg" class="img-fluid">
-                                </div>
-                                <div class="box-footer">
-                                    <div class="price">
-                                        <h4><i class="fa fa-rupee-sign small"></i> 120</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 col-sm-6 col-xs-12">
-                            <div class="box">
-                                <div class="box-header">
-                                    <div class="box-title">
-                                        <h3>6 months</h3>
-                                    </div>
-                                </div>
-                                <div class="box-body">
-                                    <img src="img/mag.jpg" class="img-fluid">
-                                </div>
-                                <div class="box-footer">
-                                    <div class="price">
-                                        <h4><i class="fa fa-rupee-sign small"></i> 60</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="clearfix"></div>
-                    </div> -->
+                    
 
                     
                 </div>
             </section>
 
-            <!-- <section id="compania" class="section d-flex bg-dark">
-
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="head-box">
-                                <h1 class="text-center">
-                                     <span class="round-white"></span>
-                                     <span class="text-box">compania '19</span>
-                                     <span class="round-white"></span>
-                                </h1>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="plain-box">
-                                <div class="icon">
-                                    <i class="fa fa-cog fa-2x"></i>
-                                </div>
-                                <div class="head">
-                                    <h5>Competitions</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <a href="gallery.php" title="Compania '19 gallery'"><div class="plain-box">
-                                <div class="icon">
-                                    <i class="fa fa-photo-video fa-2x"></i>
-                                </div>
-                                <div class="head">
-                                    <h5>Gallery</h5>
-                                </div>
-                            </div></a>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="plain-box">
-                                <div class="icon">
-                                    <i class="fa fa-plus fa-2x"></i>
-                                </div>
-                                <div class="head">
-                                    <h5>More</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="clearfix"></div>
-                    </div>
-                </div>
-
-            </section> -->
 
 
             <section id="types" class="section d-flex">
@@ -218,7 +134,12 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="pic">
-                                <img src="img/july.jpg" width="300" alt="">
+                                <?php 
+                                    $current = Database::currentIssue();
+                                    foreach($current as $issue){
+                                        echo '<img src="manage/issues/'.$issue['cover'].'" width="300" alt="'.$issue['month'].' '.$issue['year'].'" title="'.$issue['month'].' '.$issue['year'].'">';
+                                    }
+                                ?>
                             </div>
                         </div>
                         <div class="col-md-6" id="type-info">
@@ -263,7 +184,12 @@
                                     <p class="form-tip">Required fields are indicated *</p>
                                 </div>
                                 <div class="form-body">
-                                    <form action="add_subscriber.php" method="get" class="form-horizontal" role="form">
+                                    <!-- Maintenance mode -->
+                                    <!-- <div class="text-center">
+                                        <i class="fa fa-exclamation-triangle fa-3x"></i><br>
+                                        Sorry! the service is temporarily unavailable
+                                    </div> -->
+                                <form action="add_subscriber.php" method="get" class="form-horizontal" role="form">
                                     <div class="form-row">
                                         <div class="errors w-100">
                                             <?php
@@ -325,7 +251,7 @@
                                             </div>
                                             <div class="form-group col-md-6">
                                                 <label for="phone">Phone  *</label>
-                                                <input type="text" class="form-control" id="phone" name="phone" placeholder="Contact number" required="">
+                                                <input type="text" class="form-control phone" id="phone" name="phone" placeholder="Contact number" required="">
                                             </div>
                                     </div>
                                     
@@ -351,7 +277,7 @@
                                                 <select name="type" id="type"  class="form-control" required>
                                                     <option value="">Select type</option>
                                                     <option value="print">Print</option>
-                                                    <option value="digital">Digital</option>
+                                                    <option value="digital" disabled>Digital</option>
                                                 </select>
                                             </div>
                                             <div class="col-md-6">
@@ -362,7 +288,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-md-3">
-                                                <input type="number" id="period" class="form-control" name="period" placeholder="Number of months / years" required="">
+                                                <input type="number" id="period" class="form-control" name="period" required="">
                                             </div>
                                             
                                         </div>
@@ -379,7 +305,7 @@
                                     <span class="promoStatus">Have a promo code? Apply</span> <span id="promoBtn" style="cursor:pointer" role="button" data-toggle="modal" data-target="#promoModal"><b>here</b></span>
                                     <input type="hidden" name="promo" id="promo">
                                     <!-- Promo Modal-->
-                                    <div class="modal fade" id="promoModal" tabindex="-1" role="dialog" aria-labelledby="promoModalLabel" aria-hidden="true">
+                                   <div class="modal fade" id="promoModal" tabindex="-1" role="dialog" aria-labelledby="promoModalLabel" aria-hidden="true">
                                                 <div class="modal-dialog modal-dialog-centered" role="document">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
@@ -394,7 +320,7 @@
                                                     </div>
                                                     <div class="modal-footer">
                                                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                                                    <!-- <button type="button" class="btn btn-primary" id="#apply">Apply</button> -->
+                                                     <button type="button" class="btn btn-primary" id="#apply">Apply</button> -->
                                                     <span class="btn btn-primary" id="apply">Apply</span>
                                                     </div>
                                                 </div>
@@ -411,58 +337,79 @@
                                     <div class="form-group mt-4">
                                         <button id="submit" type="submit" class="btn-modern" name="submit"><i class="fa fa-paper-plane mr-2"></i> Submit</button>
                                     </div>
-                                        </form>
+                                        </form> 
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
-        </main>
-        <footer class="section">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-md">
-                        <div class="logo">
-                            <img src="img/1.png" alt="Thelicham Monthly" width="200">
-                            <p class="small text-muted mt-2">&copy; <?php echo date('Y'); ?> All rights reserved.</p>
-                        </div>
+
+            <section class="section" id="track">
+                <div class="main">
+                    <div class="head text-center text-white">
+                        <h3>Track your status online</h3>
+                        <p>Enter your subscriber ID and mobile number to see the status!</p>
                     </div>
-                    <div class="col-6 col-md">
-                        <div class="footer-head">
-                            <h5>Important links</h5>
-                            <ul class="list-unstyled text-small">
-                                <li><a class="text-muted" href="#">Thelicham Official</a></li>
-                                <li><a class="text-muted" href="#">Articles</a></li>
-                                <li><a class="text-muted" href="#">Stories</a></li>
-                                <li><a class="text-muted" href="#">Special</a></li>
-                                <li><a class="text-muted" href="#">Donate us</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>Locate us</h5>
-                            <div class="text-small text-muted mt-3">
-                                <div class="icon">
-                                    <i class="fa fa-map-marker-alt fa-2x"></i>
-                                    <p>Darul Huda Islamic University <br>
-                                        Kerala,India,676306</p>
-                                </div>
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-5 mx-auto">
+                                <form action="search.php" method="GET">
+                                    <div class="input-group">
+                                        <input type="text" name="id" class="form-control bg-light border-0 border-right small" placeholder="Subscriber ID" required>
+                                        <input type="text" name="phone" class="form-control bg-light border-0 small phone" placeholder="Mobile number" required>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-primary" type="submit">
+                                                <i class="fas fa-search fa-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                                <div class="getId text-white py-2 small">Don't remember ID? <span id="findId" class="tooltip-test" style="cursor:pointer" role="button" title="Tooltip" data-toggle="modal" data-target="#findIdModal"><b>Find</b></span></div>
+                                 <!-- Find ID Modal-->
+                                 <div class="modal fade" id="findIdModal" tabindex="-1" role="dialog" aria-labelledby="findIdModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                    <h5 class="modal-title" id="promoModalLabel">Find subscriber ID</h5>
+                                                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">×</span>
+                                                    </button>
+                                                    </div>
+                                                    <div class="modal-body">Enter your mobile number to find ID<br>
+                                                        <div class="input-group my-4">
+                                                            <input type="text" id="mob" name="mobile" class="form-control bg-light border-1 small" placeholder="Enter a valid mobile number" required>
+                                                            <div class="input-group-append">
+                                                                <button class="btn btn-primary" type="submit" id="findIdBtn">
+                                                                    <i class="fas fa-search fa-sm"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <div class="py-3" id="resp"><b>Note:</b> Try adding country code eg(+91)</div>
+                                                        <span class="small btn" style="cursor:pointer" id="addCountryCode">Add country code</span>
+                                                        
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button id="modalClose" class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                                                    </div>
+                                                </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Model end -->
+                                <?php if(isset($_GET['notFound'])){ ?>
+                                    <div class="py-2 text-center text-danger">
+                                        Subscriber not found!
+                                    </div>
+                                <?php } ?>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>About</h5>
-                            <p class="text-small text-muted">
-                            Thelicham Monthly is an Islamic cultural magazine in the Malayalam languages published by Darul Huda Islamic University from Kerala State of India.
-                            </p>
-                        </div>
-                    </div>
                 </div>
-            </div>
-        </footer>
+            </section>
+        </main>
+       
+        <?php include_once('footer.php'); ?>
 
         <script src="js/jquery.min.js"></script>
         <script src="js/popper.min.js"></script>
@@ -470,6 +417,7 @@
         <script src="js/jquery.sticky.js"></script>
         <script src="js/jquery.inputmask.min.js"></script>
         <script src="main.js"></script>
+        <!-- <script src="js/findId.js"></script> -->
 
         <script>
             $(function(){
@@ -503,6 +451,39 @@
                 $('#submit').submit(function(){
                     $(this).attr('disabled', true).css({'opacity':0.5});
                     $(this).find('i').remove().append("<i class=\"fa fa-spin fa-circle-notch fa-fw\"></i>");
+
+                });
+
+
+                // ajax request
+                $('#findIdBtn').click(function(){
+                    $('#addCountryCode').hide();
+
+                    var mobile = $("#mob").val();
+                    var loader = '<i class="fa fa-circle-notch fa-spin fa-fw mr-2"></i> Searching';
+                    
+                    if(mobile !== ''){
+                            $.ajax({
+                            url: "findId.php",
+                            method: "GET",
+                            data: {mobile: mobile},
+                            beforeSend: function(){
+                                $('#resp').html(loader);
+                            }
+                        }).done(function(data){
+                            $('#resp').empty();
+                            $('#resp').html(data);
+                        });
+
+                    //clear data on close
+                    $('#findIdModal').on('hidden.bs.modal', function(){
+                        $(this).find('#resp').empty();
+                        $(this).find('#mob').val('');
+                        $('#addCountryCode').show();
+                    });
+                }else{
+                    $('#resp').html('Moblie number is empty!');
+                }
 
                 });
                 

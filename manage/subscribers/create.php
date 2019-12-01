@@ -1,51 +1,52 @@
 <?php include('../includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("../login.php"); } 
+ob_start();
+?>
 
 <?php
+if(isset($_POST['btn'])){
+    redirect("http://sacreationsknr.info");
+}
 
-if(isset($_POST['submit'])){
+if(isset($_POST['submit']) && isset($_POST['period'])){
     $subscriber = new Subscriber();
-    $subscriber->name = trim($_POST['name']);
-    $subscriber->so = trim($_POST['so']);
-    $subscriber->house = trim($_POST['house']);
-    $subscriber->place = trim($_POST['place']);
-    $subscriber->email = trim($_POST['email']);
-    $subscriber->phone = trim($_POST['phone']);
-    $subscriber->district = trim($_POST['district']);
-    $subscriber->post = trim($_POST['post']);
-    $subscriber->pincode = trim($_POST['pincode']);
-    $subscriber->type = trim($_POST['type']);
-    $subscriber->duration = trim($_POST['duration']);
-    $subscriber->period = trim($_POST['period']);
-    $subscriber->total = trim($_POST['total']);
-    $subscriber->promo = trim($_POST['promoCode']);
+    $subscriber->name = $_POST['name'];
+    $subscriber->so = $_POST['so'];
+    $subscriber->house = $_POST['house'];
+    $subscriber->place = $_POST['place'];
+    $subscriber->email = $_POST['email'];
+    $subscriber->phone = $_POST['phone'];
+    $subscriber->district = $_POST['district'];
+    $subscriber->post = $_POST['post'];
+    $subscriber->pincode = $_POST['pincode'];
+    $subscriber->type = $_POST['type'];
+    $subscriber->duration = $_POST['duration'];
+    $subscriber->period = $_POST['period'];
+    $subscriber->total = $_POST['total'];
+    $subscriber->promo = $_POST['promoCode'];
+    $subscriber->payment = $_POST['payment'];
+    $subscriber->created_at = Database::now();
 
-    $_SESSION['pincode'] = trim($_POST['pincode']);
+    $_SESSION['pincode'] = $_POST['pincode'];
 
     $url = "subscribers/pay.php";
 
-    if(Subscriber::verifyPhone($_POST['phone']) == false || Subscriber::verifyEmail($_POST['email']) == false){
-        if(!Subscriber::verifyPhone($_POST['phone']) && !Subscriber::verifyEmail($_POST['email'])){
-            redirect($_SERVER['PHP_SELF']. "?error=enp");
-        }elseif(!Subscriber::verifyPhone($_POST['phone']) == false){
-            redirect($_SERVER['PHP_SELF']. "?error=phone");
-        }elseif(!Subscriber::verifyEmail($_POST['email']) == false){
-            redirect($_SERVER['PHP_SELF']. "?error=email");
-        }
-    }else{
-        if($subscriber->create()){
-            $insert_id = $db->inserted_id();
-            Subscriber::updateRms($_SESSION['pincode'], $insert_id);
-            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url."?id=".$insert_id);
-        }else{
+    
+    if($subscriber->create()){
+        $insert_id = $db->last_id();
+        if(Subscriber::updateRms($_SESSION['pincode'], $insert_id)){
             unset($_SESSION['pincode']);
-            redirect($_SERVER['PHP_SELF']. "?failed");
         }
+        redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url."?id=".$insert_id);
+    }else{
+        redirect($_SERVER['PHP_SELF']. "?failed");
     }
-
-
     
 
 }
+
+
+
 
 ?>
 
@@ -71,6 +72,10 @@ if(isset($_POST['submit'])){
     span.loader {
         padding: 10px;
         line-height: 30px;
+    }
+
+    #gen{
+        cursor: pointer;
     }
 </style>
 
@@ -124,7 +129,7 @@ if(isset($_POST['submit'])){
         <h6 class="m-0 font-weight-bold text-primary">New subscriber</h6>
       </div>
       <div class="card-body">
-      <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post" class="form-horizontal" role="form">
+      <form action="" method="post" class="form-horizontal">
 
 <div class="form-row">
     <div class="form-group col-md-6">
@@ -152,6 +157,9 @@ if(isset($_POST['submit'])){
         <div class="form-group col-md-6">
             <label for="email">Email</label>
             <input type="email" class="form-control" id="email" name="email" placeholder="Valid email adress">
+            <div class="mt-1">
+                <span id="gen"><small><span class="fa fa-circle-notch fa-fw"></span> Generate fake email</span></small>
+            </div>
         </div>
         <div class="form-group col-md-6">
             <label for="phone">Phone  *</label>
@@ -191,16 +199,15 @@ if(isset($_POST['submit'])){
             </select>
         </div>
         <div class="col-md-6">
-            <select name="duration" id="duration" class="form-control" >
+            <select name="duration" id="duration" class="form-control" required>
                 <option value="">Select duration</option>
                 <option value="year">Year</option>
                 <option value="month">Month</option>
             </select>
         </div>
-        <div class="col-md-3">
-            <input type="number" id="period" class="form-control" name="period" placeholder="Number of months / years" >
+        <div class="col-md-3" id="period-div">
+            <input type="number" min="0" id="period" class="form-control" name="period" required>
         </div>
-        
     </div>
 </div>
 <div class="form-group">
@@ -208,6 +215,7 @@ if(isset($_POST['submit'])){
         <label for="total" class="control-form mr-2" style="line-height: 55px;">Total <i class="fa fa-rupee-sign"></i></label>
              <h1 class="bordered w-25 text-center" id="total">0</h1>
              <input type="hidden" name="total" value="0" id="totali">
+             <input type="hidden" name="payment" value="0" id="payment">
              <span class="loader"></span>
     </div>
 </div>
@@ -245,7 +253,8 @@ if(isset($_POST['submit'])){
             </div>
         </div>
         <div class="form-group mt-4">
-            <button type="submit" class="btn btn-primary" name="submit"><i class="fa fa-plus fa-fw"></i> Add subscriber</button>
+            <input type="hidden" name="submit">
+            <button id="add" type="submit" class="btn btn-primary" name="submit"><i class="fa fa-plus fa-fw"></i> Add subscriber</button>
         </div>
     </form>
       </div>
@@ -267,149 +276,7 @@ if(isset($_POST['submit'])){
 
 <?php include('../includes/footer.php'); ?>
 
-<script>
-  $(function(){
-    
-    // total price calculator
-    $('#period').on('change keyup', function(){
-        var type = $('#type').val();
-        var duration = $('#duration').val();
-        var period = $(this).val();
-        var total = $('#total');
-        var price = 15;
-        var totali = $('#totali');
-
-        // console.log('Period changed');
-
-        if($(this).val() >= 1){
-            if(type == 'print'){
-                if(duration == 'month' && period == 1){
-                    price = 15;
-                }else{
-                    price = 10;
-                }
-
-                if(duration == 'year'){
-                    price = 150;
-                }
-            }else{
-                price = 10;
-            }
-
-            if(type == 'digital'){
-                if(duration == 'month' && period == 1){
-                    price = 10;
-                }
-
-                if(duration == 'year'){
-                    price = 100;
-                }
-            }
-
-            if(type == '' || duration == ''){
-                price = 0;
-                total.empty();
-            }
-
-            price = price * $(this).val();
-
-            total.text(price);
-            totali.val(price);
-        }else{
-            total.text(0);
-        } 
-        
-
-    });
-
-    $('#type').change(function(){
-        var type = $(this).val();
-        var duration = $('#duration').val();
-        var period = $('#period').val();
-        var price = 0;
-        var total = $('#total');
-        var totali = $('#totali');
-
-
-        if(type !== '' && duration !== '' && period !== ''){
-            if(type == 'print'){
-                price = 15;
-
-                if(duration == 'year'){
-                    price = 150;
-                }
-            }else{
-                price = 10;
-
-                if(duration == 'year'){
-                    price = 100;
-                }
-            }
-
-            
-
-            if(period >= 1){
-                price = price * period;
-            }else{
-                price = 0;
-            }
-
-            total.text(price);
-            totali.val(price);
-            
-        }else{
-            total.text(0);
-        }
-    });
-
-    $('#duration').change(function(){
-        var duration = $(this).val();
-        var type = $('#type').val();
-        var period = $('#period').val();
-        var price = 0;
-        var total = $('#total');
-        var totali = $('#totali');
-
-        if(type !== '' || period !== ''){
-            if(type == 'print'){
-                price = 15;
-
-                if(duration == 'year'){
-                    price = 150;
-                }
-            }else{
-                price = 10;
-
-                if(duration == 'year'){
-                    price = 100;
-                }
-            }
-
-            
-
-            if(period >= 1){
-                price = price * period;
-            }else{
-                price = 0;
-            }
-
-            total.text(price);
-            totali.val(price);
-            
-        }else{
-            price = 0;
-            total.text(price);
-            totali.val(price);
-        }
-
-        if(duration == ''){
-            price = 0;
-            total.text(price);
-            totali.val(price);
-        }
-    });
-  });
-</script>
+<script src="../js/price_calculator.js"></script>
 
 <script>
   $(function(){
@@ -439,6 +306,42 @@ if(isset($_POST['submit'])){
           }
       });
 
+    $('#duration').change(function(){
+        var period = $('#period');
+
+        if($(this).val() == 'year'){
+            period.attr('placeholder', 'Year');
+        }
+        
+        if($(this).val() == 'month'){
+            period.attr('placeholder', 'Month');
+        }
+
+        if($(this).val() == ''){
+            period.attr('placeholder', '');
+        }
+
+
+    });
+
+
+    $('#gen').click(function(){
+        var name = $('#name').val();
+        var fkemail = '@thelicham.com';
+        var email = $('#email');
+
+        if(name !== ''){
+            name = name.toLowerCase();
+            name = name.replace(/\s+/g, '');
+            fkemail = name + fkemail;
+        }
+
+        $(this).find('.fa-circle-notch').addClass('fa-spin');
+
+        if(email.val(fkemail)){
+            $(this).find('.fa-circle-notch').removeClass('fa-spin');
+        }
+    });
       
   });
 </script>

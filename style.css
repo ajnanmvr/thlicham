@@ -54,17 +54,24 @@ button{
     line-height: 40px;
     padding: 8px 0;
 }
-
+.fixedheader{
+    position: absolute;
+    top: 0;
+    width: 100%;
+    color: #fff !important;
+}
 #prehead{
-    background: #fff;
+    background: transparent;
     box-shadow: 0 0 10px -4px rgba(0,0,0,0.25);
     max-height: 100px;
     height: 100px;
     overflow: hidden;
+    
 }
 
 .is-sticky #prehead{
     height: 60px;
+    background: #fff;
 }
 /* sticky options */
 .sticky-wrapper{
@@ -126,6 +133,10 @@ a#contact{
 
 }
 
+a#view {
+    background-position-x: 285px;
+}
+
 a#contact:hover{
     color: #27ae60 !important;
     background-position-x: 100px;
@@ -138,8 +149,8 @@ a#contact:hover{
 /*  seciton plans */
 #plans{
     max-height: 100vh;
-    height: calc(100vh - 100px);
-    background: url(img/bg3.jpg) no-repeat center;
+    height: 100vh;
+    background: linear-gradient(to right, #00000087,#000000d6,#00000087), url(img/cover.jpg) no-repeat center;
     background-size: cover;
     display: flex;
     flex-direction: column;
@@ -182,7 +193,7 @@ a#contact:hover{
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 0 10px -4px rgba(0,0,0,0.25);
-    transform: scale(0.8);
+    /* transform: scale(0.8); */
 }
 
 .box.pro {
@@ -415,7 +426,7 @@ section#form::before {
     content: "";
     width: 100%;
     height: 350px;
-    background: #212529;
+    background: linear-gradient(45deg,#222 ,#434343);
     display: block;
     position: absolute;
     margin-top: -80px;
@@ -474,6 +485,11 @@ span#prm {
     border-radius: 8px;
     font-weight: 600;
 }
+
+.input-group .border-right {
+    border-right: 5px solid #444 !important;
+}
+
 /* footer */
 footer{
     background: #f8f8f8;
@@ -486,7 +502,6 @@ header.secondary {
     height: 35vh;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
 }
 
 header.secondary h1{
@@ -523,6 +538,13 @@ section#payment{
     background-position: 110px;
 }
 
+p.note {
+    background: #efefef;
+    padding: 8px;
+    border-radius: 8px;
+    text-align: center;
+}
+
 /* success page */
 div#contact_whp .btn-modern {
     background-size: 400px;
@@ -542,4 +564,92 @@ div#contact_whp .btn-modern#goback:hover{
 
 .payment-method center{
     transform: scale(0.95);
+}
+
+/* track page */
+ul.nav.nav-tabs {
+    border: none;
+    background: #f1f1f1;
+}
+a.nav-link.active {
+    border-radius: 0;
+    border: 0;
+    border-bottom: 2px solid #c0392b !important;
+    color: #c0392b !important;
+}
+.tab-content {
+    border: 2px solid #f1f1f1;
+    min-height: 220px;
+}
+
+
+#track h6{
+    font-weight: bold;
+    font-size: 15px;
+}
+#track table td b{
+    color: #555;
+}
+#track small{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+
+.plan {
+    padding: 15px;
+    background: linear-gradient(45deg, #004085, #007bff);
+    color: #fff;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+.plan small{
+    font-weight: 300;
+    font-size: 18px;
+}
+
+/* search page */
+li.pills {
+    list-style: none;
+    display: block;
+    padding: 10px;
+    background: #f5f5f5;
+    margin: 5px;
+}
+a#adblock{
+    margin-bottom: 20px;
+    box-shadow: 0 5px 6px -4px #999;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+}
+a#adblock:hover{
+    background-color: #eee;
+    transition: all 0.3s ease-in-out; 
+}
+.verified {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 50px;
+    height: 50px;
+    background: url(img/vr.png);
+    background-size: contain;
+}
+#pic{
+    background-color: #13aec0;
+    padding: 15px;
+}
+
+#address tr td {
+    padding: 5px;
+}
+
+section#track {
+    background: linear-gradient(-45deg,#222 ,#434343);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
 }

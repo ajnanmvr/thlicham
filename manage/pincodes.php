@@ -1,4 +1,5 @@
 <?php include('includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("login.php"); } ?>
 
 <?php
 if(isset($_POST['add'])){
@@ -34,7 +35,7 @@ if(isset($_POST['add'])){
 <div class="container-fluid">
 
 <?php 
-$pincodes = Pincode::allPincodes(); 
+$pincodes = Pincode::all(); 
 $total = count($pincodes);
 
 if(isset($_GET['added'])){

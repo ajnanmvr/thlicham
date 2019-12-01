@@ -1,4 +1,5 @@
 <?php include('includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("login.php"); } ?>
 
 <?php
 
@@ -26,6 +27,9 @@ if(isset($_POST['add'])){
           </button>
           <strong>Success!</strong> The issue has been added.
         </div>';
+        redirect($_SERVER['PHP_SELF']."?added");
+      }else{
+        redirect($_SERVER['PHP_SELF']."?failed");
       }
 
     }else{
@@ -99,13 +103,26 @@ if(isset($_POST['update'])){
 if(isset($_POST['delete'])){
   $id = $_POST['id'];
   $issue = Issue::findById($id);
-  if($issue->delete()){
-    $msg = '<div class="alert alert-danger alert-dismissible fade show" role="alert">
-    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-      <span aria-hidden="true">&times;</span>
-    </button>
-    <strong>Success!</strong> The issue has been deleted.
-  </div>';
+  if(file_exists("issues/".$issue->cover)){
+    if(unlink("issues/".$issue->cover)){
+      if($issue->delete()){
+        $msg = '<div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <strong>Success!</strong> The issue has been deleted.
+      </div>';
+      }
+    }
+  }else{
+    if($issue->delete()){
+      $msg = '<div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <strong>Success!</strong> The issue has been deleted.
+    </div>';
+    }
   }
 }
 
@@ -203,7 +220,7 @@ if(isset($_GET['deleted'])){
                           <td>'.$iss->month.' '.$iss->year.'</td>
                           <td>'.date('Y-m-d', strtotime($iss->created_at)).'</td>
                           <td class="text-center"><a class="btn btn-default text-primary" href="issues.php?edit&id='.$iss->id.'"><i class="fa fa-edit"></i></a></td>
-                          <td class="text-center"><form method="POST"><input type="hidden" name="id" id="id" class="form-control" value="'.$iss->id.'"><button class="btn btn-default" type="submit" name="delete"><i class="fa fa-trash"></i></button></form></td>
+                          <td class="text-center"><form method="POST"><input type="hidden" name="id" id="id" class="form-control" value="'.$iss->id.'"><input type="hidden" name="delete"><button class="btn btn-default" type="submit" name="delete"><i class="fa fa-trash"></i></button></form></td>
                     </tr>';
 
                     $i++;
@@ -266,6 +283,16 @@ if(isset($_GET['deleted'])){
         $cover = $issueEdit->cover;
         $year = $issueEdit->year;
         $month = $issueEdit->month;
+
+        $id = $_GET['id'];
+        $check = $db->query("SELECT issue_id FROM current_issue WHERE issue_id = {$id}");
+        $cstat = 0;
+        if($check->num_rows == 1){
+          $cstat = 1;
+        }else{
+          $cstat = 0;
+        }
+
       
 ?>
 
@@ -273,7 +300,7 @@ if(isset($_GET['deleted'])){
   <div class="col-md-8">
     <div class="card shadow mb-4">
       <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-info">Edit</h6>
+        <h6 class="m-0 font-weight-bold text-info">Edit <?php echo $cstat == 1 ? '<span class="badge badge-danger">Current</span>' : ''; ?></h6>
       </div>
       <div class="card-body">
         <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post" enctype="multipart/form-data">
@@ -305,10 +332,15 @@ if(isset($_GET['deleted'])){
                 <input value="<?php echo $year; ?>" type="text" name="year" id="year" class="form-control" required>
               </div>
               <div class="form-group">
-                <label for="current"><input type="checkbox" name="current" id="current"> Current issue</label>
+                <div class="custom-control custom-checkbox small">
+                  <input type="checkbox" class="custom-control-input" id="current" name="current" <?php echo $cstat == 1 ? 'checked' : ''; ?>>
+                  <label class="custom-control-label" for="current">Current issue</label>
+                </div>
+                <input type="hidden" name="update">
               </div>
             </div>
               <button class="btn btn-info" type="submit" name="update">Update</button>
+              <a href="issues.php" class="btn btn-secondary">Cancel</a>
           </form>
       </div>
     </div>
@@ -355,6 +387,7 @@ if(isset($_GET['deleted'])){
             <button class="btn btn-primary" type="submit" name="add">Add</button>
             <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
           </div>
+          <input type="hidden" name="add">
         </form>
     </div>
     </div>

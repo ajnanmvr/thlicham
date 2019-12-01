@@ -196,50 +196,14 @@ if(isset($_GET['added']) && isset($_GET['id'])){
                                         <h4>Payment methods</h4>
 
                                         <div class="container">
-                                            <div class="row">
-                                                <div class="col-md-12 mt-2">
-                                                    <center>
-                                                        <span><img src="img/coh.png" alt="Direct payment" width="150"></span><br>
-                                                        <b><a href="#direct" class="popup">Direct payment</a></b>
-                                                    </center>
-                                                    <div style="display:none" id="direct">
-                                                        <center>
-                                                            <h4>Direct payment</h4>
-                                                            <p class="lead text-muted">
-                                                                <b>Thelicham Monthly Office</b><br>
-                                                                Darul Huda Islamic University <br>
-                                                                Kerala,India,676306
-                                                            </p>
-                                                        </center>
-                                                    </div>
-                                                </div>
-                                            </div>
                                             <div class="row mt-3">
                                                 <div class="col-md-6 mt-2">
-                                                    <center>
-                                                        <span><img src="img/gpay.png" width="150" alt=""></span><br>
-                                                        <b class="text-muted"><a href="#gpay" class="popup">Pay on Google pay</a></b>
-                                                    </center>
-                                                    <div style="display:none" id="gpay">
+                                                    <a href="#payu" class="popup">
                                                         <center>
-                                                        <p class="text-center">
-                                                                <img src="img/gpay.png" width="150" alt="Pay with PayuMoney.com">
-                                                            </p>
-                                                            <h4>Google Pay</h4>
-                                                            <p class="lead text-muted">
-                                                                <b>Pay on +91 98473 33306</b><br>
-                                                                Get us on google pay <br>
-                                                                A faster method to pay.
-                                                            </p>
+                                                            <span><img src="img/payu.png" width="80" alt=""></span><br>
+                                                            <b class="text-muted">Pay online with Payu</b>
                                                         </center>
-                                                    </div>
-                                                    
-                                                </div>
-                                                <div class="col-md-6 mt-2">
-                                                    <center>
-                                                        <span><img src="img/payu.png" width="80" alt=""></span><br>
-                                                        <b class="text-muted"><a href="#payu" class="popup">Pay online with Payu</a></b>
-                                                    </center>
+                                                    </a>
                                                     <div style="display:none" id="payu">
                                                         <center>
                                                             <p class="text-center">
@@ -263,50 +227,8 @@ if(isset($_GET['added']) && isset($_GET['id'])){
                 </div>
             </section>
         </main>
-        <footer class="section">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-md">
-                        <div class="logo">
-                            <img src="img/1.png" alt="Thelicham Monthly" width="200">
-                            <p class="small text-muted mt-2">&copy; <?php echo date('Y'); ?> All rights reserved.</p>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                        <div class="footer-head">
-                            <h5>Important links</h5>
-                            <ul class="list-unstyled text-small">
-                                <li><a class="text-muted" href="#">Thelicham Official</a></li>
-                                <li><a class="text-muted" href="#">Articles</a></li>
-                                <li><a class="text-muted" href="#">Stories</a></li>
-                                <li><a class="text-muted" href="#">Special</a></li>
-                                <li><a class="text-muted" href="#">Donate us</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>Locate us</h5>
-                            <div class="text-small text-muted mt-3">
-                                <div class="icon">
-                                    <i class="fa fa-map-marker-alt fa-2x"></i>
-                                    <p>Darul Huda Islamic University <br>
-                                        Kerala,India,676306</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>About</h5>
-                            <p class="text-small text-muted">
-                            Thelicham Monthly is an Islamic cultural magazine in the Malayalam languages published by Darul Huda Islamic University from Kerala State of India.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        
+        <?php include_once('footer.php'); ?>
 
 
     

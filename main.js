@@ -10,11 +10,15 @@ $(function(){
     
     $('#prehead').on('sticky-start', function(){
         $(this).css({'height':'50px'});
+        $(this).parent().parent().removeClass('fixedheader');
+        $(this).find('.logo img').attr('src', 'img/1.png');
     });
 
     $('#prehead').on('sticky-end', function(){
         console.log('end');
         $(this).css({'height':'100px'});
+        $(this).parent().parent().addClass('fixedheader');
+        $(this).find('.logo img').attr('src', 'img/2.png');
     });
    
 
@@ -33,6 +37,7 @@ $(function(){
     });
 
     $('button#print').click(function(){
+        var latest = $('.pic img').attr('src');
         var data = '<ul class=\"list-group\">' +
         '<li class=\"list-group-item\">Single Issue: <i class=\"fa fa-rupee-sign fa-fw small\"></i> 15.</li>' +
         '<li class=\"list-group-item\">Great discount on annual pack.</li>'+
@@ -40,7 +45,7 @@ $(function(){
       '</ul>';
         console.log('clicked print');
         $('#types .pic').find('img').fadeOut();
-        $('#types .pic').css({'background': 'url(img/july.jpg)', 'height': '350px', 'background-size': '250px', 'background-repeat': 'no-repeat', 'background-position': 'center'}, 'slow');
+        $('#types .pic').css({'background': 'url('+ latest +')', 'height': '350px', 'background-size': '250px', 'background-repeat': 'no-repeat', 'background-position': 'center'}, 'slow');
         $('#desc').empty().html(data);
     });
 
@@ -56,7 +61,21 @@ $(function(){
             $(this).removeClass("incomplete");
         }
         
-    });  
+    });
+    
+    $('#addCountryCode').click(function(){
+        $('#mob').inputmask("+\\91 9999999999", { 
+            "escapeChar": "\\",
+            "placeholder": " ___ ___ ____",
+            "onincomplete": function() {
+                $(this).addClass("incomplete");
+            },
+            "oncomplete": function() {
+                $(this).removeClass("incomplete");
+            }
+            
+        });
+    });
 //static mask
     $('#pincode').inputmask("999999");  //static mask
 
@@ -74,15 +93,17 @@ $(function(){
 
         if($(this).val() >= 1){
             if(type == 'print'){
-                if(duration == 'month' && period == 1){
-                    price = 15;
-                }else{
-                    price = 10;
-                }
+                
+                price = 15;
 
                 if(duration == 'year'){
                     price = 150;
                 }
+
+                if(duration == 'month' && period == 6){
+                    price = 12.5;
+                }
+
             }else{
                 price = 10;
             }
@@ -129,6 +150,11 @@ $(function(){
                 if(duration == 'year'){
                     price = 150;
                 }
+
+                if(duration == 'month' && period == 6){
+                    price = 12.5;
+                }
+
             }else{
                 price = 10;
 
@@ -168,6 +194,10 @@ $(function(){
                 if(duration == 'year'){
                     price = 150;
                 }
+
+                if(duration == 'month' && period == 6){
+                    price = 12.5;
+                }
             }else{
                 price = 10;
 
@@ -198,6 +228,29 @@ $(function(){
             total.text(price);
             totali.val(price);
         }
+    });
+
+
+
+
+    // Year / Month function
+
+    $('#duration').change(function(){
+        var period = $('#period');
+
+        if($(this).val() == 'year'){
+            period.attr('placeholder', 'Year');
+        }
+        
+        if($(this).val() == 'month'){
+            period.attr('placeholder', 'Month');
+        }
+
+        if($(this).val() == ''){
+            period.attr('placeholder', '');
+        }
+
+
     });
 
     

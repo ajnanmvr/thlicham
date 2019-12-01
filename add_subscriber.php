@@ -35,14 +35,8 @@ if(isset($_GET['submit'])){
     $total = $db->escapeString($total);
     $promo = $db->escapeString($promo);
 
-    if($db::verifyPhone($phone) == false || $db::verifyEmail($email) == false){
-        if(!$db::verifyPhone($phone) && !$db::verifyEmail($email)){
-            header('Location: index.php?error=enp#form');
-        }elseif(!$db->verifyPhone($phone)){
-            header('Location: index.php?error=phone#form');
-        }elseif(!$db->verifyEmail($email)){
-            header('Location: index.php?error=email#form');
-        }
+    if($db::verifyEmail($email) == false){
+        header('Location: index.php?error=email#form');
     }else{
         $add = $db->addSubscriber($name, $so, $house, $place, $email, $phone, $district, $post, $pincode, $period, $type, $duration, $total, $promo);
     }

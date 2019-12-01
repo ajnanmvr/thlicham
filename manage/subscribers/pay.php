@@ -1,5 +1,5 @@
-
 <?php include('../includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("../login.php"); } ?>
 
 <?php
 $name = "";
@@ -17,35 +17,36 @@ $duration = "";
 $period = "";
 $total = "";
 
-if(isset($_GET['id'])){
+if(isset($_GET['id']) || !empty($_GET['id'])){
     $id = $_GET['id'];
     $_SESSION['subid'] = $id;
     $subscriber = Subscriber::findById($id);
 
-    foreach($subscriber as $sub){
-        $name = $sub->name;
-        $so = $sub->so;
-        $house = $sub->house;
-        $place = $sub->place;
-        $email = $sub->email;
-        $phone = $sub->phone;
-        $rms = $sub->rms;
-        $district = $sub->district;
-        $post = $sub->post;
-        $pincode = $sub->pincode;
-        $type = $sub->type;
-        $duration = $sub->duration;
-        $period = $sub->period;
-        $total = $sub->total;
-        $created_at = $sub->created_at;
-        $payment = $sub->payment;
-        $promo = $sub->promo;
+    
+        $name = $subscriber->name;
+        $so = $subscriber->so;
+        $house = $subscriber->house;
+        $place = $subscriber->place;
+        $email = $subscriber->email;
+        $phone = $subscriber->phone;
+        $rms = $subscriber->rms;
+        $district = $subscriber->district;
+        $post = $subscriber->post;
+        $pincode = $subscriber->pincode;
+        $type = $subscriber->type;
+        $duration = $subscriber->duration;
+        $period = $subscriber->period;
+        $total = $subscriber->total;
+        $created_at = $subscriber->created_at;
+        $payment = $subscriber->payment;
+        $promo = $subscriber->promo;
   
   
-        if($period >1){
+        if($period > 1){
           $duration = $duration."s";
         }
-      }
+}else{
+    redirect("http://".$_SERVER['HTTP_HOST']."/manage/subscribers/create.php");
 }
 
 $url = "";
@@ -60,17 +61,27 @@ if(isset($_POST['pay'])){
     $method_id = $_POST['methods'];
 
     if($newType == 'print'){
-        $curl = "subscribers.php?added";
+        $curl = "subscribers.php?success";
     }else{
-        $curl = "subscribersDgt.php?added";
+        $curl = "subscribersDgt.php?success";
     }
 
-    if(Subscription::addSubscription($subId, $method_id, $newPeriod, $newDuration)){
-        unset($_SESSION['subid']);
-        redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
+    if(Subscription::hasSubscription($subId)){
+        if(Subscription::updateSubscription($subId, $method_id, $newPeriod, $newDuration)){
+            unset($_SESSION['subid']);
+            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
+        }else{
+            redirect($_SERVER['PHP_SELF']. "?id=".$_SESSION['subid']."&failed");
+        }
     }else{
-        redirect($_SERVER['PHP_SELF']. "?id=".$_SESSION['subid']."&failed");
+        if(Subscription::addSubscription($subId, $method_id, $newPeriod, $newDuration)){
+            unset($_SESSION['subid']);
+            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
+        }else{
+            redirect($_SERVER['PHP_SELF']. "?id=".$_SESSION['subid']."&failed");
+        }
     }
+    
     
 }
 
@@ -168,7 +179,7 @@ if(isset($_POST['pay'])){
                     <table class="table">
                         <tbody>
                             <tr>
-                                <th width="200">Subscription</th>
+                                <th width="100">Subscription</th>
                                 <td><?php echo '<span class="mr-2 badge'. ($type == 'print' ? ' badge-primary' : ' badge-warning').'">'.strtoupper($type) . '</span> <br>'. $period . ' '. $duration; ?></td>
                             </tr>
                             <tr>
@@ -176,18 +187,17 @@ if(isset($_POST['pay'])){
                                 <td><small><i class="fa fa-rupee-sign fa-fw"></i></small><?php echo !empty($total) ? $total : "NULL"; ?></td>
                             </tr>
                             <tr>
+                                <th>Ref.No</th>
+                                <td><input type="number" min="0" name="ref_no" id="ref_no" class="form-control"></td>
+                            </tr>
+                            <tr>
                                 <th colspan="2">Payment Method</th>
                             </tr>
                             <tr>
                                 <td colspan="2">
                                     <select name="methods" id="methods" class="form-control" required>
-                                        <option value="" selected>Select a method</option>
-                                        <?php 
-                                            $paymentMethods = Subscription::paymentMethods();
-                                            while($row = mysqli_fetch_array($paymentMethods)){
-                                                echo '<option value="'.$row['id'].'">'.ucfirst($row['name']).'</option>';
-                                            }
-                                        ?>
+                                        <option value="">Select a method</option>
+                                        <option value="1" selected>Direct</option>
                                     </select>
                                 </td>
                             </tr>
@@ -195,7 +205,7 @@ if(isset($_POST['pay'])){
                                 <td>
                                     <input type="submit" value="Pay" class="btn btn-sm btn-block btn-info" name="pay">
                                 </td>
-                                <td><a href="<?php echo $curl; ?>" class="btn btn-sm btn-block btn-secondary">Cancel</a></td>
+                                <td><a href="../subscribers.php?success" class="btn btn-sm btn-block btn-secondary">Cancel</a></td>
                             </tr>
                         </tbody>
                     </table>

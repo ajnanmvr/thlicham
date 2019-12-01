@@ -64,7 +64,7 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
 
 
 
-
+    $id = "";
     $name = "";
     $so = "";
     $house = "";
@@ -109,7 +109,31 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
         
         // $grand_total = trim($_GET['amount']);
         $pfee = ($total * 2) / 100;
+
+        //check subscription
+        if(Database::checkSubscription($id)){
+            $creditsCheck = $db::query("SELECT * FROM subscription WHERE subscriber_id = {$id}");
+            
+        }else{
+            echo 'has no subscription';
+            $creditsCheck = "";
+        }
     }
+
+    if(isset($_POST['pay'])){
+
+        require_once('db.php');
+        
+        session_start();
+
+        $_SESSION['sub_id'] = $_POST['id'];
+        $_SESSION['method_id'] = 3;
+        $_SESSION['period'] = $_POST['period'];
+        $_SESSION['duration'] = $_POST['duration'];
+        $_SESSION['status'] = 0;
+
+    }
+
 
 ?>
 
@@ -184,6 +208,23 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
                                 </div>
                                 <div class="form-body">
                                 
+                                <?php 
+                                    if($creditsCheck->num_rows >= 1){
+                                        foreach($creditsCheck as $cr){
+                                            $valid = $cr['subscription_date'];
+                                            $expiry = $cr['expiry_date'];
+                                            $cr_left = $cr['credits_left'];
+                                        } 
+
+                                        echo '<p class="note">The subscriber has already a subscription valid from <b>'.date('F j, Y', strtotime($valid)).'</b> and expires on <b>'.date('F j, Y', strtotime($expiry)).'</b>. The remaining credits: <b>'.$cr_left.'</b>.</p>';
+                                    }else{
+                                        $valid = "";
+                                        $expiry = "";
+                                        $cr_left = "";
+                                    }
+                                    
+                                
+                                ?>
 
                                 <?php if($formError) { ?>
                                     <span style="color:red">Please fill all mandatory fields.</span>
@@ -198,13 +239,16 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
 
 
                                         <input type="hidden" name="productinfo" value="<?php echo (empty($posted['productinfo'])) ? $productInfo : $posted['productinfo'] ?>">
-                                        <input type="hidden" name="surl" value="<?php echo (empty($posted['surl'])) ? 'http://thelicham_online.loc/success.php' : $posted['surl'] ?>" size="64" />
-                                        <input type="hidden" name="furl" value="<?php echo (empty($posted['furl'])) ? 'http://thelicham_online.loc/cancel.php' : $posted['furl'] ?>" size="64" />
-                                        <input type="hidden" name="curl" value="<?php echo (empty($posted['curl'])) ? 'http://thelicham_online.loc/cancel.php' : $posted['curl'] ?>" size="64" />
+                                        <input type="hidden" name="surl" value="<?php echo (empty($posted['surl'])) ? 'http://'.$_SERVER['HTTP_HOST'].'/success.php' : $posted['surl'] ?>" size="64" />
+                                        <input type="hidden" name="furl" value="<?php echo (empty($posted['furl'])) ? 'http://'.$_SERVER['HTTP_HOST'].'/cancel.php' : $posted['furl'] ?>" size="64" />
+                                        <input type="hidden" name="curl" value="<?php echo (empty($posted['curl'])) ? 'http:/'.$_SERVER['HTTP_HOST'].'/cancel.php' : $posted['curl'] ?>" size="64" />
                                         <input type="hidden" name="service_provider" value="payu_paisa" size="64" />
+                                        <input type="hidden" name="id" value="<?php echo $id; ?>" />
+                                        <input type="hidden" name="period" value="<?php echo $period; ?>" />
+                                        <input type="hidden" name="duration" value="<?php echo $duration; ?>" />
 
                                     <?php if(isset($_GET['submit'])){ ?>
-                                    <table class="table table-bordered">
+                                    <table class="table">
                                         <tbody>
                                         <tr>
                                             <th width="200">Name</th>
@@ -248,17 +292,17 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
                                         </tr>
                                         <tr>
                                             <th width="200">Amount</th>
-                                            <td><?php echo $total; ?></td>
+                                            <td><?php echo '<i class="fa fa-rupee-sign small"></i>'.$total; ?></td>
                                         </tr>
                                         <tr>
                                             <th width="200">Proccessing fee</th>
-                                            <td><?php echo $pfee; ?></td>
+                                            <td><i class="fa fa-rupee-sign small"></i><?php echo $pfee; ?></td>
                                         </tr>
                                         <tr>
                                             <th width="200">Total</th>
-                                            <td>
+                                            <td><big>
                                                 <input type="hidden" name="amount" value="<?php echo (empty($posted['amount'])) ? ($total+$pfee) : $posted['amount'] ?>" />
-                                                <?php echo '<i class="fa fa-rupee-sign small"></i>'. ($total+$pfee); ?></td>
+                                                <?php echo '<i class="fa fa-rupee-sign small"></i>'. ($total+$pfee); ?></big></td>
                                         </tr>
                                         
                                         </tbody>
@@ -267,7 +311,7 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
                                     <?php if(!$hash) { ?>
                                         <button class="btn btn-modern" role="submit" name="pay"><i class="fa fa-credit-card mr-1"></i> Pay now</button>
                                     <?php }else{ ?>
-                                        <button class="btn btn-modern disabled" disabled role="submit" name="pay"><i class="fas fa-circle-notch fa-spin"></i> Pay now</button>
+                                        <button class="btn btn-modern disabled" disabled role="submit" name="pay"><i class="fas fa-circle-notch fa-spin"></i> Paying...</button>
                                     <?php } ?>
                                     </div>
 
@@ -288,50 +332,8 @@ if(empty($posted['hash']) && sizeof($posted) > 0) {
                 </div>
             </section>
         </main>
-        <footer class="section">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-md">
-                        <div class="logo">
-                            <img src="img/1.png" alt="Thelicham Monthly" width="200">
-                            <p class="small text-muted mt-2">&copy; <?php echo date('Y'); ?> All rights reserved.</p>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                        <div class="footer-head">
-                            <h5>Important links</h5>
-                            <ul class="list-unstyled text-small">
-                                <li><a class="text-muted" href="#">Thelicham Official</a></li>
-                                <li><a class="text-muted" href="#">Articles</a></li>
-                                <li><a class="text-muted" href="#">Stories</a></li>
-                                <li><a class="text-muted" href="#">Special</a></li>
-                                <li><a class="text-muted" href="#">Donate us</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>Locate us</h5>
-                            <div class="text-small text-muted mt-3">
-                                <div class="icon">
-                                    <i class="fa fa-map-marker-alt fa-2x"></i>
-                                    <p>Darul Huda Islamic University <br>
-                                        Kerala,India,676306</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md">
-                    <div class="footer-head">
-                            <h5>About</h5>
-                            <p class="text-small text-muted">
-                            Thelicham Monthly is an Islamic cultural magazine in the Malayalam languages published by Darul Huda Islamic University from Kerala State of India.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        
+        <?php include_once('footer.php'); ?>
 
 
     

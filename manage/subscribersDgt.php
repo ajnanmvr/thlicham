@@ -1,4 +1,15 @@
 <?php include('includes/head.php'); ?>
+<?php if($session->isLoggedIn()){}else{ redirect("login.php"); } 
+
+
+$count = 0;
+
+if(isset($_GET['active'])){
+  $count = $db->getTotal("FROM subscribers LEFT JOIN subscriptions ON subscribers.id = subscriptions.subscriber_id WHERE subscribers.type = 'digital' AND subscriptions.status = 1");
+}else{
+  $count = $db->getTotal("FROM subscribers WHERE type = 'digital'");
+}
+?>
 
 <?php include('includes/sidebar.php'); ?>
 
@@ -42,7 +53,7 @@ if(isset($_GET['deleted'])){
 <!-- Content Row -->
 <div class="card shadow mb-4">
             <div class="card-header py-3">
-              <h6 class="m-0 font-weight-bold text-primary">All subscribers (Digital)</h6>
+              <h6 class="m-0 font-weight-bold text-primary">All subscribers (Digital) <span class="badge badge-primary"><?php echo $count; ?></span></h6>
             </div>
             <div class="card-body">
               <div class="table-responsive">
@@ -77,9 +88,7 @@ if(isset($_GET['deleted'])){
                     <?php 
                     if(isset($_GET['active'])){
                       $i = 1;
-                      $subscribers = Subscriber::activeDgtSubs();
-
-                      echo count($subscribers);
+                      $subscribers = Subscriber::getActive('digital');
 
                       if(count($subscribers) >= 1){
                       foreach($subscribers as $sub){
@@ -103,8 +112,6 @@ if(isset($_GET['deleted'])){
                     }else{
                         $i = 1;
                         $subscribers = Subscriber::allDgtSubscribers();
-
-                        echo count($subscribers);
 
                         if(count($subscribers) >= 1){
                         foreach($subscribers as $sub){

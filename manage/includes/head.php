@@ -1,5 +1,6 @@
 <?php require_once('init.php'); ?>
 
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -20,5 +21,7 @@
   <!-- Custom styles for this template-->
   <link href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/css/dataTables.bootstrap4.min.css" rel="stylesheet">
   <link href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/css/sb-admin-2.min.css" rel="stylesheet">
+
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
 
 </head>
