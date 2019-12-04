@@ -45,7 +45,7 @@ class Subscription extends Model {
 
 
     //add subscription
-    public static function addSubscription($subId, $method_id, $period, $duration){
+    public static function addSubscription($subId, $ref_no, $method_id, $period, $duration){
 
         date_default_timezone_set('Asia/Kolkata');
 
@@ -82,6 +82,7 @@ class Subscription extends Model {
         $subscription = new self;
         $subscription->subscriber_id = $subId;
         $subscription->method_id = $method_id;
+        $subscription->ref_no = $ref_no;
         $subscription->payment_date = $timestamp;
         $subscription->subscription_date = $newDate;
         $subscription->expiry_date = $exp_date;
@@ -101,7 +102,7 @@ class Subscription extends Model {
     
 
 
-    public static function updateSubscription($subId, $method_id, $period, $duration){
+    public static function updateSubscription($subId, $ref_no, $method_id, $period, $duration){
         global $db;
         date_default_timezone_set('Asia/Kolkata');
 
@@ -138,6 +139,7 @@ class Subscription extends Model {
         $subscription = self::findById($subscriptionId->id);
         $subscription->subscriber_id = $subId;
         $subscription->method_id = $method_id;
+        $subscription->ref_no = $ref_no;
         $subscription->payment_date = $timestamp;
         $subscription->subscription_date = $newDate;
         $subscription->expiry_date = $exp_date;

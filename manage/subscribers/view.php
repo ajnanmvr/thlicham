@@ -43,6 +43,7 @@ if(isset($_GET['id'])){
     if($subscription){
       while($row = mysqli_fetch_array($subscription)){
         $payment_date = $row['payment_date'];
+        $ref_no = $row['ref_no'];
         $subscription_date = $row['subscription_date'];
         $expiry_date = $row['expiry_date'];
         $credits = $row['credits'];
@@ -358,7 +359,7 @@ if(isset($_GET['id'])){
 
     <div class="card shadow mb-4">
       <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-danger">Payment</h6>
+        <h6 class="m-0 font-weight-bold text-danger">Payment <span title="Receipt number" class="float-right"><?php echo $ref_no; ?></span></h6>
       </div>
       <div class="card-body">
         <table class="table">

@@ -55,6 +55,7 @@ $curl = "";
 
 if(isset($_POST['pay'])){
     $subId = $_POST['subid'];
+    $ref_no = $_POST['ref_no'];
     $newType = $_POST['type'];
     $newPeriod = $_POST['period'];
     $newDuration = $_POST['duration'];
@@ -67,14 +68,14 @@ if(isset($_POST['pay'])){
     }
 
     if(Subscription::hasSubscription($subId)){
-        if(Subscription::updateSubscription($subId, $method_id, $newPeriod, $newDuration)){
+        if(Subscription::updateSubscription($subId, $ref_no, $method_id, $newPeriod, $newDuration)){
             unset($_SESSION['subid']);
             redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
         }else{
             redirect($_SERVER['PHP_SELF']. "?id=".$_SESSION['subid']."&failed");
         }
     }else{
-        if(Subscription::addSubscription($subId, $method_id, $newPeriod, $newDuration)){
+        if(Subscription::addSubscription($subId, $ref_no, $method_id, $newPeriod, $newDuration)){
             unset($_SESSION['subid']);
             redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
         }else{

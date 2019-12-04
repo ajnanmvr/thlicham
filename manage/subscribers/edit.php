@@ -26,6 +26,13 @@
   $id = $_GET['id'];
   $subscriber = Subscriber::findById($id);
 
+  // find subscription
+  $subscription = Subscription::findBySubscriberId($id);
+  if($subscription){
+    $ref_no = $subscription->ref_no;
+  }else{
+    $ref_no = "";
+  }
 
   $id = $subscriber->id;
   $name = $subscriber->name;
@@ -82,16 +89,45 @@ if(isset($_POST['update'])){
     $url = "subscribersDgt";
   }
 
-  if($subscriber->update()){
-    redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+   // // check if he has a subscription
+   if(Subscription::hasSubscription($_POST['id'])){
+    if(isset($_POST['ref_no']) && !empty($_POST['ref_no'])){
+      $subscription = Subscription::findBySubscriberId($_POST['id']);
+      $sub = Subscription::findById($subscription->id);
+      if($sub){
+        if($_POST['ref_no'] !== $sub->ref_no){
+          $sub->ref_no = $_POST['ref_no']; 
+          if($sub->update()){
+            redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+          }else{
+            header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?failed&id='.$_SESSION['sub_id']);
+          } 
+        }else{
+          if($subscriber->update()){
+    
+            header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?failed=ref&id='.$_SESSION['sub_id']);
+      
+            
+          }
+        }
+      }
+    }else{
+      if($subscriber->update()){
+        header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?failed=ref&id='.$_SESSION['sub_id']);
+      }
+    }
   }else{
-    header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+
+    if($subscriber->update()){
+    
+      redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$url.".php?updated");
+
+      
+    }else{
+      header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?id='.$_SESSION['sub_id']);
+    }
+
   }
-
-
-
-
-
 }
 
 ?>
@@ -115,7 +151,8 @@ if(isset($_POST['update'])){
 
 
 <!-- Content Row -->
-<form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
+<form action="" method="POST">
+  <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
 <div class="row">
   <div class="col-md-8">
     <div class="card shadow mb-4" id="personal">
@@ -254,6 +291,14 @@ if(isset($_POST['update'])){
             <th>RMS</th>
             <td><input class="form-control" name="rms" type="text" value="<?php echo $rms; ?>"></td>
           </tr>
+          <?php
+              if(Subscription::hasSubscription($_GET['id'])){ ?>
+              <tr>
+                  <th class="text-danger">Receipt number</th>
+                  <td><input type="text" class="form-control" name="ref_no" value="<?php echo $ref_no; ?>"></td>
+              </tr>
+           <?php   }
+          ?>
         </table>
       </div>
     </div>

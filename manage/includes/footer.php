@@ -56,11 +56,11 @@
   <script src="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/js/dataTables.bootstrap4.min.js"></script>
 
   <script>
-    $(function(){
-      $('form').submit(function() {
-        // $(this).find("button[type='submit'], input[type='submit']").prop('disabled',true);
-      });
-    });
+    // $(function(){
+    //   $('form').submit(function() {
+    //     // $(this).find("button[type='submit'], input[type='submit']").prop('disabled',true);
+    //   });
+    // });
   </script>
 
   <!-- Page level custom scripts -->

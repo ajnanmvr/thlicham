@@ -37,7 +37,7 @@ if(isset($_POST['grant'])){
             if(Subscription::hasSubscription($subscriber->id)){
                 // echo "Already";
             }else{
-                if(Subscription::addSubscription($subscriber->id, 1, $subscriber->period, $subscriber->duration)){
+                if(Subscription::addSubscription($subscriber->id, $ref_no, 1, $subscriber->period, $subscriber->duration)){
                     redirect($_SERVER['PHP_SELF']."?granted");
                 }else{
                     redirect($_SERVER['PHP_SELF']."?failed=granted");
@@ -74,6 +74,7 @@ if(isset($_POST['update'])){
 
     if($_POST['pwd'] === $pass){
         $id = $_POST['id'];
+        $ref_no = $_POST['ref_no'];
         $period = $_POST['period'];
         $duration = $_POST['duration'];
         $type = $_POST['type'];
@@ -85,20 +86,21 @@ if(isset($_POST['update'])){
         $subscriber->type = $type;
         $subscriber->total = $total;
 
-        if($subscriber->save()){
 
-        if(Subscription::makePayment($id)){
-            if(Subscription::updateSubscription($id, 1, $period, $duration)){
-                redirect('subscribers/view.php?id='.$id);
-            }else{
-                redirect($_SERVER['PHP_SELF'].'?failed');
+        if($subscriber->update()){
+
+            if(Subscription::makePayment($id)){
+                if(Subscription::updateSubscription($id, $ref_no, 1, $period, $duration)){
+                    redirect('subscribers/view.php?id='.$id);
+                }else{
+                    redirect($_SERVER['PHP_SELF'].'?failed=subscription');
+                }
             }
+        }else{
+            redirect($_SERVER['PHP_SELF'].'?failed=update');
         }
     }else{
-        redirect($_SERVER['PHP_SELF'].'?failed=update');
-    }
-    }else{
-        redirect($_SERVER['PHP_SELF'].'?failed');
+        redirect($_SERVER['PHP_SELF'].'?failed=pwd');
     }
 }
 
@@ -110,6 +112,7 @@ if(isset($_POST['add'])){
 
     if($_POST['pwd'] === $pass){
         $id = $_POST['id'];
+        $ref_no = $_POST['ref_no'];
         $period = $_POST['period'];
         $duration = $_POST['duration'];
         $type = $_POST['type'];
@@ -121,17 +124,17 @@ if(isset($_POST['add'])){
         $subscriber->type = $type;
         $subscriber->total = $total;
 
-        if($subscriber->save()){
-            if(Subscription::addSubscription($id, 1, $period, $duration)){
+        if($subscriber->update()){
+            if(Subscription::addSubscription($id, $ref_no, 1, $period, $duration)){
                 redirect('subscribers/view.php?id='.$id);
             }else{
-                redirect($_SERVER['PHP_SELF'].'?failed');
+                redirect($_SERVER['PHP_SELF'].'?failed=subscription');
             }
         }else{
             redirect($_SERVER['PHP_SELF'].'?failed=update');
         }
     }else{
-        redirect($_SERVER['PHP_SELF'].'?failed');
+        redirect($_SERVER['PHP_SELF'].'?failed=pwd');
     }
 }
 
@@ -279,6 +282,7 @@ if(isset($_POST['add'])){
                     <ul class="container list-group">
                         
                <?php     foreach($subscription as $sbc){
+                            echo '<li class="list-group-item text-danger"><div class="row"><div class="col-md-6">Receipt number</div> <div class="col-md-6">'.$sbc['ref_no'].'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Valid from</div> <div class="col-md-6">'.date('j M, Y', strtotime($sbc['subscription_date'])).'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Subscription</div> <div class="col-md-6">'.$subs.'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Expiry date</div> <div class="col-md-6">'.date('j M, Y', strtotime($sbc['expiry_date'])).'</div></div></li>';
@@ -400,6 +404,22 @@ if(isset($_POST['add'])){
                 <div class="modal-body">
                     <div class="form-group subs">
                         <label for="plan">Sub­scrip­tion *</label>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <?php
+                                        if(isset($_GET['id'])){
+                                            $subscipt = Subscription::findBySubscriberId($_GET['id']);
+                                            if($subscipt){
+                                                $ref_no = $subscipt->ref_no;
+                                            }
+                                        }
+                                    ?>
+                                    <label for="ref_no">Receipt number</label>
+                                    <input type="text" class="form-control" name="ref_no" value="<?php echo $ref_no; ?>">
+                                </div>
+                            </div>
+                        </div>
                         <div class="form-row">
                             <div class="col-md-3">
                                 <select name="type" id="type"  class="form-control" required>
@@ -459,6 +479,14 @@ if(isset($_POST['add'])){
                 <div class="modal-body">
                     <div class="form-group subs">
                         <label for="plan">Sub­scrip­tion *</label>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="ref_no">Receipt number</label>
+                                    <input type="text" class="form-control" name="ref_no">
+                                </div>
+                            </div>
+                        </div>
                         <div class="form-row">
                             <div class="col-md-3">
                                 <select name="type" id="type"  class="form-control" required>

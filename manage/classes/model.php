@@ -97,8 +97,6 @@ class Model {
     
     
         public static function findById($id){
-            global $db;
-            
             $user = static::query("SELECT * FROM ".static::$db_table." WHERE id=".$id." LIMIT 1");
             return !empty($user) ? array_shift($user) : false;
         }

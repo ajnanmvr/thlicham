@@ -66,9 +66,9 @@ if(isset($_GET['deleted'])){
                   <thead>
                     <tr>
                       <th>#</th>
+                      <th title="Receipt number">R.No</th>
                       <th>Name</th>
                       <th>Phone</th>
-                      <th>Email</th>
                       <th>Subscription</th>
                       <th>Date</th>
                       <th>Payment</th>
@@ -76,19 +76,6 @@ if(isset($_GET['deleted'])){
                       <th></th>
                     </tr>
                   </thead>
-                  <tfoot>
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Phone</th>
-                      <th>Email</th>
-                      <th>Subscription</th>
-                      <th>Date</th>
-                      <th>Payment</th>
-                      <th></th>
-                      <th></th>
-                    </tr>
-                  </tfoot>
                   <tbody>
                     <?php
                     
@@ -97,12 +84,19 @@ if(isset($_GET['deleted'])){
                         $subscribers = Subscriber::getActive('print');
 
                         if(count($subscribers) >= 1){
-                        foreach($subscribers as $subscriber){?>
+                        foreach($subscribers as $subscriber){
+                            $subscription = Subscription::findBySubscriberId($subscriber->id);
+                            if($subscription){
+                              $ref_no = $subscription->ref_no;
+                            }else{
+                              $ref_no ="";
+                            }
+                          ?>
                         <tr>
                           <td><?php echo $i; ?></td>
+                          <td><?php echo $ref_no; ?></td>
                           <td><?php echo $subscriber->name ?></td>
                           <td><?php echo $subscriber->phone ?></td>
-                          <td><?php echo $subscriber->email ?></td>
                           <td><span class="badge badge-primary"><?php echo ucfirst($subscriber->type) ?> </span> <?php echo $subscriber->period ." "; ?> <?php echo $subscriber->period > 1 ? $subscriber->duration."s" : $subscriber->duration ?></td>
                           <td class="small"><?php echo date('d F, Y', strtotime($subscriber->created_at)); ?></td>
                           <td><?php echo $subscriber->payment == 0 ? '<span class="badge badge-danger">Not Payed</span>' : '<span class="badge badge-success">Payed</span>' ?></td>
@@ -120,12 +114,19 @@ if(isset($_GET['deleted'])){
                         $subscribers = Subscriber::search($q);
                         if(count($subscribers) >= 1){
                           $i = 1;
-                          foreach($subscribers as $subscriber){?>
+                          foreach($subscribers as $subscriber){
+                              $subscription = Subscription::findBySubscriberId($subscriber->id);
+                              if($subscription){
+                                $ref_no = $subscription->ref_no;
+                              }else{
+                                $ref_no ="";
+                              }
+                            ?>
                           <tr>
                             <td><?php echo $i; ?></td>
+                            <td><?php echo $ref_no; ?></td>
                             <td><?php echo $subscriber->name ?></td>
                             <td><?php echo $subscriber->phone ?></td>
-                            <td><?php echo $subscriber->email ?></td>
                             <td><span class="badge badge-primary"><?php echo ucfirst($subscriber->type) ?> </span> <?php echo $subscriber->period ." "; ?> <?php echo $subscriber->period > 1 ? $subscriber->duration."s" : $subscriber->duration ?></td>
                             <td class="small"><?php echo date('d F, Y', strtotime($subscriber->created_at)); ?></td>
                             <td><?php echo $subscriber->payment == 0 ? '<span class="badge badge-danger">Not Payed</span>' : '<span class="badge badge-success">Payed</span>' ?></td>
@@ -139,12 +140,19 @@ if(isset($_GET['deleted'])){
                         $subscribers = Subscriber::allPrtSubscribers();
 
                         if(count($subscribers) >= 1){
-                        foreach($subscribers as $subscriber){?>
+                        foreach($subscribers as $subscriber){
+                          $subscription = Subscription::findBySubscriberId($subscriber->id);
+                          if($subscription){
+                            $ref_no = $subscription->ref_no;
+                          }else{
+                            $ref_no ="";
+                          }
+                          ?>
                         <tr>
                           <td><?php echo $i; ?></td>
+                          <td><?php echo $ref_no; ?></td>
                           <td><?php echo $subscriber->name ?></td>
                           <td><?php echo $subscriber->phone ?></td>
-                          <td><?php echo $subscriber->email ?></td>
                           <td><span class="badge badge-primary"><?php echo ucfirst($subscriber->type) ?> </span> <?php echo $subscriber->period ." "; ?> <?php echo $subscriber->period > 1 ? $subscriber->duration."s" : $subscriber->duration ?></td>
                           <td class="small"><?php echo date('d F, Y', strtotime($subscriber->created_at)); ?></td>
                           <td><?php echo $subscriber->payment == 0 ? '<span class="badge badge-danger">Not Payed</span>' : '<span class="badge badge-success">Payed</span>' ?></td>
