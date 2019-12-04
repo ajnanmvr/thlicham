@@ -30,16 +30,27 @@
 </style>
 <?php
 // grant for all subscribers
-if(isset($_GET['grant'])){
+if(isset($_POST['grant'])){
     $subscribers = Subscriber::all();
     foreach($subscribers as $subscriber){
         if($subscriber->payment == 1){
             if(Subscription::hasSubscription($subscriber->id)){
-                echo "Already";
+                // echo "Already";
             }else{
                 Subscription::addSubscription($subscriber->id, 1, $subscriber->period, $subscriber->duration);
             }
         }
+    }
+}
+
+// delete subscription
+if(isset($_POST['delete']) && isset($_POST['id'])){
+    $id = $_POST['id'];
+    $subs = Subscription::findById($id);
+    if($subs->delete()){
+        echo 1;
+    }else{
+        echo 0;
     }
 }
 
@@ -54,7 +65,7 @@ $notiCount = count($notifiable);
 // update subscription
 if(isset($_POST['update'])){
     //user verification
-    $user = User::findUserById($_SESSION['user_id']);
+    $user = User::findById($_SESSION['user_id']);
     $pass = $user->password;
 
     if($_POST['pwd'] === $pass){
@@ -64,7 +75,14 @@ if(isset($_POST['update'])){
         $type = $_POST['type'];
         $total = $_POST['total'];
 
-        $db->query("UPDATE subscribers SET period = '{$period}', duration = '{$duration}', type = '{$type}', total = {$total} WHERE id = {$id}");
+        $subscriber = Subscriber::findById($id);
+        $subscriber->period = $period;
+        $subscriber->duration = $duration;
+        $subscriber->type = $type;
+        $subscriber->total = $total;
+
+        if($subscriber->save()){
+
         if(Subscription::makePayment($id)){
             if(Subscription::updateSubscription($id, 1, $period, $duration)){
                 redirect('subscribers/view.php?id='.$id);
@@ -73,6 +91,9 @@ if(isset($_POST['update'])){
             }
         }
     }else{
+        redirect($_SERVER['PHP_SELF'].'?failed=update');
+    }
+    }else{
         redirect($_SERVER['PHP_SELF'].'?failed');
     }
 }
@@ -80,7 +101,7 @@ if(isset($_POST['update'])){
 // adding subscription
 if(isset($_POST['add'])){
     //user verification
-    $user = User::findUserById($_SESSION['user_id']);
+    $user = User::findById($_SESSION['user_id']);
     $pass = $user->password;
 
     if($_POST['pwd'] === $pass){
@@ -90,13 +111,20 @@ if(isset($_POST['add'])){
         $type = $_POST['type'];
         $total = $_POST['total'];
 
-        $db->query("UPDATE subscribers SET period = '{$period}', duration = '{$duration}', type = '{$type}', total = {$total} WHERE id = {$id}");
-        if(Subscription::makePayment($id)){
+        $subscriber = Subscriber::findById($id);
+        $subscriber->period = $period;
+        $subscriber->duration = $duration;
+        $subscriber->type = $type;
+        $subscriber->total = $total;
+
+        if($subscriber->save()){
             if(Subscription::addSubscription($id, 1, $period, $duration)){
                 redirect('subscribers/view.php?id='.$id);
             }else{
                 redirect($_SERVER['PHP_SELF'].'?failed');
             }
+        }else{
+            redirect($_SERVER['PHP_SELF'].'?failed=update');
         }
     }else{
         redirect($_SERVER['PHP_SELF'].'?failed');
@@ -162,40 +190,8 @@ if(isset($_POST['add'])){
                  <?php } ?>
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-bottom-primary shadow py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Subscribers to notify</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo $notiCount; ?></div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                    </div>
-                    </div>
-                </div>
-            </div>
-        <div class="card shadow py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Grant subscription</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"><a href="subscription.php?grant" class="btn btn-danger">SET</a></div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                    </div>
-                    </div>
-                </div>
-            </div>
-    </div>
-    <div class="clearfix"></div>
-</div>
 
-<div class="row">
-    <div class="col-md-8">
+
         <div class="card shadow mb-4">
             <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                   <h6 class="m-0 font-weight-bold text-primary">Add / Update subscription</h6>
@@ -281,15 +277,51 @@ if(isset($_POST['add'])){
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Expiry date</div> <div class="col-md-6">'.date('j M, Y', strtotime($sbc['expiry_date'])).'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Total credits</div> <div class="col-md-6">'.$sbc['credits'].'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Credits left</div> <div class="col-md-6">'.$sbc['credits_left'].'</div></div></li>';
-                            echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Status</div> <div class="col-md-6"><span class="badge '.($sbc['status'] == 1 ? 'badge-success' : 'badge-danger').'">'.($sbc['status'] == 1 ? 'Active' : 'Not active').'</span></div></div></li>';
+                            echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Status</div> <div class="col-md-6"><span class="badge '.($sbc['status'] == 'active' ? 'badge-success' : 'badge-danger').'">'.($sbc['status'] == 'active' ? 'Active' : 'Not active').'</span></div></div></li>';
                     } ?>
                     
                     </ul>
                     <span title="Update subscription" class="float-right btn btn-primary mt-4" style="cursor:pointer" role="button" data-toggle="modal" data-target="#updateModal"><i class="fa fa-edit mr-1"></i> Update subscription</span>
-               <?php  }else{
+               <?php  }elseif($subscription->num_rows > 1){
+                        $subscriptions = Subscription::getBySubscriberId($id);
+                        if(count($subscriptions) > 0){
+                   ?>
+                        <ul class="list-group">
+                            <?php foreach($subscriptions as $sb) : ?>
+                                <li class="list-group-item">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <span><b>Credits</b></span><br>
+                                            <p><?php echo $sb->credits; ?></p>
+                                        </div>
+                                        <div class="col-md-3">
+                                        <span><b>Credits Left</b></span><br>
+                                        <p><?php echo $sb->credits_left; ?></p>
+                                        </div>
+                                        <div class="col-md-3">
+                                        <span><b>Subscription Date</b></span><br>
+                                        <?php echo $sb->subscription_date; ?>
+                                        </div>
+                                        <div class="col-md-3">
+                                        <span><b>Expiry Date</b></span><br>
+                                        <?php echo $sb->expiry_date; ?>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <span id="delete" class="delete" style="cursor:pointer">
+                                                <i class="fa fa-minus-circle"></i>
+                                                <input type="hidden" name="sbid" id="sbid" value="<?php echo $sb->id; ?>">
+                                            </span>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+            <?php  } 
+                }else{
                     echo '<h6 class="font-weight-bold mt-4 text-danger text-center mt-2 mb-2">No subscription found!</h6>';
                     echo '<span title="Update subscription" class="float-right btn btn-primary" style="cursor:pointer" role="button" data-toggle="modal" data-target="#addModal"><i class="fa fa-plus mr-1"></i>Add subscription</span>';
-                }
+                    }
                 
                 }else{ ?>
                     <form action="subscription.php" method="GET">
@@ -308,6 +340,38 @@ if(isset($_POST['add'])){
             </div>
         </div>
     </div>
+    <div class="col-md-4">
+        <div class="card border-bottom-primary shadow py-2 mb-4">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Subscribers to notify</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo $notiCount; ?></div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        <div class="card shadow py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Grant subscription</div>
+                            <p class="small text-muted">Grant subscription to all payed subscribers having no subscription yet.</p>
+                            <h4><?php $nsb = Subscriber::hasNoSubscription(); echo $nsb->num_rows; ?> <span class="small text-muted ml-2">Subscribers</span></h4>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <form action="" method="post">
+                                    <button type="submit" class="btn btn-sm btn-primary" name="grant">SET</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+    <div class="clearfix"></div>
 </div>
 
 <!-- Content Row -->
@@ -324,7 +388,7 @@ if(isset($_POST['add'])){
                   <span aria-hidden="true">×</span>
               </button>
               </div>
-              <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post">
+              <form action="" method="post">
                 <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
                 <div class="modal-body">
                     <div class="form-group subs">
@@ -383,7 +447,7 @@ if(isset($_POST['add'])){
                   <span aria-hidden="true">×</span>
               </button>
               </div>
-              <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post">
+              <form action="" method="post">
                 <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
                 <div class="modal-body">
                     <div class="form-group subs">
@@ -444,5 +508,19 @@ if(isset($_POST['add'])){
 <script>
 $(document).ready(function() {
   $('#dataTable').DataTable();
+
+//   remove subscription
+$('.delete').click(function(){
+    var id = $(this).find('#sbid').val();
+    var list = $(this).closest('li');
+    $.ajax({
+        url: "subscription.php",
+        method: "POST",
+        data: {delete:'delete', id: id}
+    }).done(function(data){
+            list.remove();
+            window.location.reload();
+    });
+});
 });
 </script>

@@ -27,6 +27,10 @@ class Subscription extends Model {
 
         return !empty($result) ? array_shift($result) : false;
     }
+
+    public static function getBySubscriberId($subId){
+        return self::query("SELECT * FROM ".self::$db_table." WHERE subscriber_id = {$subId}");
+    }
     
     //update payment info
     public static function makePayment($subId){

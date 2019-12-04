@@ -45,6 +45,7 @@ if(isset($_GET['deleted'])){
   <h1 class="h3 mb-0 text-gray-800">Subscribers</h1>
   <div class="d-none d-sm-inline-block">
     <a href="subscribers/create.php" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> Add</a>
+    <a href="import.php" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-import fa-sm text-white-50"></i> Import</a>
     <a href="dumpSubs.php" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-download fa-sm text-white-50"></i> Generate Report</a>
   </div>
 </div>

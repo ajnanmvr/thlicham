@@ -58,7 +58,7 @@
   <script>
     $(function(){
       $('form').submit(function() {
-        $(this).find("button[type='submit'], input[type='submit']").prop('disabled',true);
+        // $(this).find("button[type='submit'], input[type='submit']").prop('disabled',true);
       });
     });
   </script>
