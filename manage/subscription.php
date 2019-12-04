@@ -85,19 +85,14 @@ if(isset($_POST['update'])){
         $subscriber->duration = $duration;
         $subscriber->type = $type;
         $subscriber->total = $total;
+        $subscriber->update();
 
-
-        if($subscriber->update()){
-
-            if(Subscription::makePayment($id)){
-                if(Subscription::updateSubscription($id, $ref_no, 1, $period, $duration)){
-                    redirect('subscribers/view.php?id='.$id);
-                }else{
-                    redirect($_SERVER['PHP_SELF'].'?failed=subscription');
-                }
+        if(Subscription::makePayment($id)){
+            if(Subscription::updateSubscription($id, $ref_no, 1, $period, $duration)){
+                redirect('subscribers/view.php?id='.$id);
+            }else{
+                redirect($_SERVER['PHP_SELF'].'?failed=subscription');
             }
-        }else{
-            redirect($_SERVER['PHP_SELF'].'?failed=update');
         }
     }else{
         redirect($_SERVER['PHP_SELF'].'?failed=pwd');
@@ -123,16 +118,14 @@ if(isset($_POST['add'])){
         $subscriber->duration = $duration;
         $subscriber->type = $type;
         $subscriber->total = $total;
-
-        if($subscriber->update()){
-            if(Subscription::addSubscription($id, $ref_no, 1, $period, $duration)){
-                redirect('subscribers/view.php?id='.$id);
-            }else{
-                redirect($_SERVER['PHP_SELF'].'?failed=subscription');
-            }
+        $subscriber->update();
+        
+        if(Subscription::addSubscription($id, $ref_no, 1, $period, $duration)){
+            redirect('subscribers/view.php?id='.$id);
         }else{
-            redirect($_SERVER['PHP_SELF'].'?failed=update');
+            redirect($_SERVER['PHP_SELF'].'?failed=subscription');
         }
+        
     }else{
         redirect($_SERVER['PHP_SELF'].'?failed=pwd');
     }
