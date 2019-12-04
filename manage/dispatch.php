@@ -16,6 +16,7 @@ if(isset($_POST['dispatch_grp'])){
       $dispatch->type = 'group';
       $dispatch->date = $db->now();
       if($dispatch->save()){
+        Subscription::checkSubscriptionById($active->id);
         $status = 1;
       }else{
         $status = 0;

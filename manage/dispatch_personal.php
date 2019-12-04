@@ -14,6 +14,7 @@
             $dispatch->date = $db->now();
     
             if($dispatch->save()){
+                Subscription::checkSubscriptionById($subscriber);
                 redirect("dispatch.php?success");
             }else{
                 redirect("dispatch.php?failed");

@@ -205,7 +205,7 @@ class Subscription extends Model {
             }
 
             if($credits_left >= 1){
-                $db->query("UPDATE subscription SET status = 1 WHERE subscriber_id = {$subId}");
+                $db->query("UPDATE subscriptions SET status = 1 WHERE subscriber_id = {$subId}");
 
                 if(mysqli_affected_rows($db->connection) == 1){
                     return true;
@@ -389,8 +389,12 @@ class Subscription extends Model {
             $subscription = self::getSubscription($subId);
             foreach($subscription as $credits){
                 $credits_left = $credits['credits_left'];
+                $credit = $credits['credits'];
             }
-            $credits_left++;
+            
+            if($credit > $credits_left){
+                $credits_left++;
+            }
             
             //update new credit value to db
             if(self::updateCredits($subId, $credits_left)){
