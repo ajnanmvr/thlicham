@@ -37,7 +37,11 @@ if(isset($_POST['grant'])){
             if(Subscription::hasSubscription($subscriber->id)){
                 // echo "Already";
             }else{
-                Subscription::addSubscription($subscriber->id, 1, $subscriber->period, $subscriber->duration);
+                if(Subscription::addSubscription($subscriber->id, 1, $subscriber->period, $subscriber->duration)){
+                    redirect($_SERVER['PHP_SELF']."?granted");
+                }else{
+                    redirect($_SERVER['PHP_SELF']."?failed=granted");
+                }
             }
         }
     }
@@ -131,6 +135,7 @@ if(isset($_POST['add'])){
     }
 }
 
+
 ?>
 
 <?php include('includes/sidebar.php'); ?>
@@ -146,7 +151,9 @@ if(isset($_POST['add'])){
 </div>
 
 <!-- Content Row -->
+<div class="row">
 
+</div>
 <div class="row">
     <div class="col-md-8">
         <div class="card shadow mb-4">
@@ -277,7 +284,7 @@ if(isset($_POST['add'])){
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Expiry date</div> <div class="col-md-6">'.date('j M, Y', strtotime($sbc['expiry_date'])).'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Total credits</div> <div class="col-md-6">'.$sbc['credits'].'</div></div></li>';
                             echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Credits left</div> <div class="col-md-6">'.$sbc['credits_left'].'</div></div></li>';
-                            echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Status</div> <div class="col-md-6"><span class="badge '.($sbc['status'] == 'active' ? 'badge-success' : 'badge-danger').'">'.($sbc['status'] == 'active' ? 'Active' : 'Not active').'</span></div></div></li>';
+                            echo '<li class="list-group-item"><div class="row"><div class="col-md-6">Status</div> <div class="col-md-6"><span class="badge '.($sbc['status'] == 1 ? 'badge-success' : 'badge-danger').'">'.($sbc['status'] == 1 ? 'Active' : 'Not active').'</span></div></div></li>';
                     } ?>
                     
                     </ul>

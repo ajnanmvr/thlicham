@@ -74,6 +74,34 @@
         <h6 class="m-0 font-weight-bold text-primary">Import CSV</h6>
     </div>
     <div class="card-body">
+        <?php if($type !== '' || $type == "success"){}else{ ?>
+            <div class="my-2">
+            <h6>Instuctions</h6>
+            <ul>
+                <li>File should be on <b>.csv</b> extension</li>
+                <li>Starter file can be downloaded from <a href="starter.csv">here</a>.</li>
+                <li>
+                    <b>Data types:</b><br>
+                    <span>Name - string (Eg.Some one)</span><br>
+                    <span>So/Do/Co - string (Eg.Another person)</span><br>
+                    <span>House - string (Eg.House name)</span><br>
+                    <span>Place - string (Eg.Place .....)</span><br>
+                    <span>Email - string (Eg.test@thelicham.com)</span><br>
+                    <span>Phone - number (Eg.(+9x)1234567890)</span><br>
+                    <span>Rms - string - Not required (Leave it blank)</span><br>
+                    <span>District - string (Eg.Malappuram)</span><br>
+                    <span>Post - string (Eg.Post office)</span><br>
+                    <span>Pincode - number (Eg.678909)</span><br>
+                    <span>Type - string - (Print | Digital)</span><br>
+                    <span>Duration - string - (Year | Month)</span><br>
+                    <span>Period - number - (Number of years/months)</span><br>
+                    <span>Total - number - (Calculated price)</span><br>
+                    <span>Payment - number - (<b>1</b> = Payed | <b>0</b> = Not payed)</span><br>
+                    <span>Promo - string - (If any or leave it blank)</span><br>
+                </li>
+            </ul>
+        </div>
+        <?php }?>
         <form class="form-horizontal" action="" method="post" name="uploadCSV" enctype="multipart/form-data">
             <div class="input-row">
                 <label class="col-md-4 control-label">Choose CSV File</label> <input
