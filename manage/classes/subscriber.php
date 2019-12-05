@@ -119,7 +119,7 @@ class Subscriber extends Model{
     public static function hasNoSubscription()
     {
         global $db;
-        $result = $db->query("SELECT a.* FROM subscribers a NATURAL LEFT JOIN subscriptions b WHERE b.subscriber_id IS NULL");
+        $result = $db->query("SELECT subscribers.* FROM subscribers LEFT OUTER JOIN subscriptions ON (subscribers.id = subscriptions.subscriber_id) WHERE subscribers.payment = 1 AND subscriptions.subscriber_id IS NULL");
         if($result){
             return $result;
         }

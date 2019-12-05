@@ -19,7 +19,7 @@
  $total = "";
  $created_at = "";
  $payment = "";
-
+ $ref_no = "";
   $payment_date = "";
   $subscription_date = "";
   $expiry_date = "";
@@ -359,7 +359,7 @@ if(isset($_GET['id'])){
 
     <div class="card shadow mb-4">
       <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-danger">Payment <span title="Receipt number" class="float-right"><?php echo $ref_no; ?></span></h6>
+        <h6 class="m-0 font-weight-bold text-danger">Payment <span title="Receipt number" class="float-right"><?php echo $ref_no ? $ref_no : ''; ?></span></h6>
       </div>
       <div class="card-body">
         <table class="table">

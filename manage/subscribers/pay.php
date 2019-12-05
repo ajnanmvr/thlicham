@@ -53,7 +53,7 @@ $url = "";
 $curl = "";
 
 
-if(isset($_POST['pay'])){
+if(isset($_POST['pay']) || isset($_POST['ref_no'])){
     $subId = $_POST['subid'];
     $ref_no = $_POST['ref_no'];
     $newType = $_POST['type'];
@@ -75,7 +75,7 @@ if(isset($_POST['pay'])){
             redirect($_SERVER['PHP_SELF']. "?id=".$_SESSION['subid']."&failed");
         }
     }else{
-        if(Subscription::addSubscription($subId, $ref_no, $method_id, $newPeriod, $newDuration)){
+        if(Subscription::addSubscription($subId, $ref_no, $method_id, $newPeriod, $newDuration) == true){
             unset($_SESSION['subid']);
             redirect("http://".$_SERVER['HTTP_HOST']."/manage/".$curl);
         }else{
@@ -189,7 +189,7 @@ if(isset($_POST['pay'])){
                             </tr>
                             <tr>
                                 <th>Ref.No</th>
-                                <td><input type="number" min="0" name="ref_no" id="ref_no" class="form-control"></td>
+                                <td><input type="number" min="0" name="ref_no" id="ref_no" class="form-control" required></td>
                             </tr>
                             <tr>
                                 <th colspan="2">Payment Method</th>

@@ -3,7 +3,7 @@
 <?php
 // dispatch
 $status = 0;
-if(isset($_POST['dispatch_grp'])){
+if(isset($_POST['dispatch_grp']) || isset($_POST['issue'])){
   $issue = $_POST['issue'];
 
   // active subscribers
@@ -35,7 +35,7 @@ if(isset($_POST['dispatch_grp'])){
 
 
 //roll back dispatch log personal
-    if(isset($_POST['personal'])){
+    if(isset($_POST['personal']) || isset($_POST['subid'])){
       $did = $_POST['did'];
       $subid = $_POST['subid'];
       if(Subscription::withdrawDispatch($did, $subid)){
@@ -48,7 +48,7 @@ if(isset($_POST['dispatch_grp'])){
     }
 
     //roll back dispatch log group
-    if(isset($_POST['group'])){
+    if(isset($_POST['group']) || isset($_POST['id'])){
       if(!empty($_POST['id'])){
         $id = $_POST['id'];
         $subscribers = $db->query("SELECT id, subscriber_id FROM dispatch_history WHERE issue_id = {$id} AND type='group'");

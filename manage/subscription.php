@@ -30,14 +30,14 @@
 </style>
 <?php
 // grant for all subscribers
-if(isset($_POST['grant'])){
+if(isset($_POST['grant']) || isset($_POST['ref_no'])){
     $subscribers = Subscriber::all();
     foreach($subscribers as $subscriber){
         if($subscriber->payment == 1){
             if(Subscription::hasSubscription($subscriber->id)){
                 // echo "Already";
             }else{
-                if(Subscription::addSubscription($subscriber->id, $ref_no, 1, $subscriber->period, $subscriber->duration)){
+                if(Subscription::addSubscription($subscriber->id, '', 1, $subscriber->period, $subscriber->duration)){
                     redirect($_SERVER['PHP_SELF']."?granted");
                 }else{
                     redirect($_SERVER['PHP_SELF']."?failed=granted");
@@ -64,73 +64,6 @@ $notifiable = Subscriber::query("SELECT subscribers.*, subscriptions.credits_lef
 
 
 $notiCount = count($notifiable);
-
-
-// update subscription
-if(isset($_POST['update'])){
-    //user verification
-    $user = User::findById($_SESSION['user_id']);
-    $pass = $user->password;
-
-    if($_POST['pwd'] === $pass){
-        $id = $_POST['id'];
-        $ref_no = $_POST['ref_no'];
-        $period = $_POST['period'];
-        $duration = $_POST['duration'];
-        $type = $_POST['type'];
-        $total = $_POST['total'];
-
-        $subscriber = Subscriber::findById($id);
-        $subscriber->period = $period;
-        $subscriber->duration = $duration;
-        $subscriber->type = $type;
-        $subscriber->total = $total;
-        $subscriber->update();
-
-        if(Subscription::makePayment($id)){
-            if(Subscription::updateSubscription($id, $ref_no, 1, $period, $duration)){
-                redirect('subscribers/view.php?id='.$id);
-            }else{
-                redirect($_SERVER['PHP_SELF'].'?failed=subscription');
-            }
-        }
-    }else{
-        redirect($_SERVER['PHP_SELF'].'?failed=pwd');
-    }
-}
-
-// adding subscription
-if(isset($_POST['add'])){
-    //user verification
-    $user = User::findById($_SESSION['user_id']);
-    $pass = $user->password;
-
-    if($_POST['pwd'] === $pass){
-        $id = $_POST['id'];
-        $ref_no = $_POST['ref_no'];
-        $period = $_POST['period'];
-        $duration = $_POST['duration'];
-        $type = $_POST['type'];
-        $total = $_POST['total'];
-
-        $subscriber = Subscriber::findById($id);
-        $subscriber->period = $period;
-        $subscriber->duration = $duration;
-        $subscriber->type = $type;
-        $subscriber->total = $total;
-        $subscriber->update();
-        
-        if(Subscription::addSubscription($id, $ref_no, 1, $period, $duration)){
-            redirect('subscribers/view.php?id='.$id);
-        }else{
-            redirect($_SERVER['PHP_SELF'].'?failed=subscription');
-        }
-        
-    }else{
-        redirect($_SERVER['PHP_SELF'].'?failed=pwd');
-    }
-}
-
 
 ?>
 
@@ -367,7 +300,8 @@ if(isset($_POST['add'])){
                             <h4><?php $nsb = Subscriber::hasNoSubscription(); echo $nsb->num_rows; ?> <span class="small text-muted ml-2">Subscribers</span></h4>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
                                 <form action="" method="post">
-                                    <button type="submit" class="btn btn-sm btn-primary" name="grant">SET</button>
+                                    <input type="hidden" name="ref_no" value="">
+                                    <button id="grant" type="submit" class="btn btn-sm btn-primary" name="grant">SET</button>
                                 </form>
                             </div>
                         </div>
@@ -392,7 +326,7 @@ if(isset($_POST['add'])){
                   <span aria-hidden="true">×</span>
               </button>
               </div>
-              <form action="" method="post">
+              <form action="update_subscription.php" method="post">
                 <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
                 <div class="modal-body">
                     <div class="form-group subs">
@@ -467,7 +401,7 @@ if(isset($_POST['add'])){
                   <span aria-hidden="true">×</span>
               </button>
               </div>
-              <form action="" method="post">
+              <form action="add_subscription.php" method="post">
                 <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
                 <div class="modal-body">
                     <div class="form-group subs">
@@ -539,16 +473,21 @@ $(document).ready(function() {
 
 //   remove subscription
 $('.delete').click(function(){
-    var id = $(this).find('#sbid').val();
-    var list = $(this).closest('li');
-    $.ajax({
-        url: "subscription.php",
-        method: "POST",
-        data: {delete:'delete', id: id}
-    }).done(function(data){
-            list.remove();
-            window.location.reload();
+        var id = $(this).find('#sbid').val();
+        var list = $(this).closest('li');
+        $.ajax({
+            url: "subscription.php",
+            method: "POST",
+            data: {delete:'delete', id: id}
+        }).done(function(data){
+                list.remove();
+                window.location.reload();
+        });
     });
-});
+
+    // alert button
+    $('#grant').click(function(){
+        return confirm("Are you sure to grant subscriptions to all payed subscribers?");
+    });
 });
 </script>
