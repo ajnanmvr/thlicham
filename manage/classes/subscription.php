@@ -253,7 +253,7 @@ class Subscription extends Model {
     public static function removeSubscriptionNotPayed(){
         global $db;
 
-        $subscribers = Subscriber::allSubscribers();
+        $subscribers = Subscriber::all();
 
         foreach($subscribers as $subscriber){
           $id = $subscriber->id;
@@ -398,6 +398,7 @@ class Subscription extends Model {
             
             //update new credit value to db
             if(self::updateCredits($subId, $credits_left)){
+                self::checkSubscriptionById($subId);
                 return true;
             }else{
                 return false;

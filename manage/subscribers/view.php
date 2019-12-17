@@ -217,7 +217,7 @@ if(isset($_GET['id'])){
           </tr>
           <tr>
             <th>Status</th>
-            <td><span class="badge <?php echo $status == 1 ? 'badge-success' : 'badge-danger' ?>"><?php if(!empty($status)){if($status == 1){echo 'Active';}else{echo 'Not active';}}else{echo 'No subscription';} ?></span></td>
+            <td><span class="badge <?php echo $status == 1 ? 'badge-success' : 'badge-danger' ?>"><?php if($status){if($status == 1){echo 'Active';}else{echo 'Not active';}}else{echo 'No subscription';} ?></span></td>
             <th>Credits</th>
             <td><?php echo !empty($credits_left) ? $credits_left : '0'; ?> /<?php echo !empty($credits) ? $credits : 'NULL'; ?> Left</td>
           </tr>

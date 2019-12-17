@@ -62,7 +62,7 @@ if(isset($_GET['color'])){
 <body class="form">
     <div class="container">
             <?php
-                $subscribers = Subscriber::query("SELECT s.* FROM subscribers s LEFT JOIN subscriptions sb ON s.id = sb.subscriber_id WHERE sb.status = 1 AND type = 'print' ORDER BY s.pincode");
+                $subscribers = Subscriber::query("SELECT s.* FROM subscribers s LEFT JOIN subscriptions sb ON s.id = sb.subscriber_id WHERE sb.status = 1 AND type = 'print' ORDER BY s.rms, s.pincode");
                 $i = 0;
                 $index = 1;
                 foreach($subscribers as $subscriber){
@@ -72,8 +72,8 @@ if(isset($_GET['color'])){
 
                     echo '<div class="col-md-4">
                     <div class="bordered mb-4">
-                        <span class="badge badge-primary">'.$index.'</span>
                         <p>
+                        Sub.No: '.$subscriber->id.'<br>
                         '.$subscriber->name.'<br>
                         C/O '.$subscriber->so.'<br>
                         '.$subscriber->house.' (H)<br>
@@ -81,7 +81,7 @@ if(isset($_GET['color'])){
                         '.$subscriber->district.'<br>
                         '.$subscriber->post.' (P.O), '.$subscriber->pincode.'<br>
                         '.$subscriber->phone.'<br>
-                        '.$subscriber->rms.'(RMS)<br>
+                        '.$subscriber->rms.'<br>
                         </p>
                     </div>
                 </div>';
