@@ -91,7 +91,7 @@ if(isset($_POST['update'])){
 
    // // check if he has a subscription
    if(Subscription::hasSubscription($_POST['id'])){
-    if(isset($_POST['ref_no']) && !empty($_POST['ref_no'])){
+    if(isset($_POST['ref_no'])){
       $subscription = Subscription::findBySubscriberId($_POST['id']);
       $sub = Subscription::findById($subscription->id);
       if($sub){
@@ -104,10 +104,7 @@ if(isset($_POST['update'])){
           } 
         }else{
           if($subscriber->update()){
-    
             header('Location: http://'.$_SERVER['HTTP_HOST'].'/manage/subscribers/edit.php?failed=ref&id='.$_SESSION['sub_id']);
-      
-            
           }
         }
       }
