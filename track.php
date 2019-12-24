@@ -57,6 +57,7 @@ if(isset($_GET['id'])){
             $expiry_date = $plan['expiry_date'];
             $credits = $plan['credits'];
             $status = $plan['status'];
+            $ref = $plan['ref_no'];
         }
     }else{
         $credits_left = 0;
@@ -64,6 +65,7 @@ if(isset($_GET['id'])){
         $expiry_date = "";
         $credits = 1;
         $status = "";
+        $ref = "";
     }
     
     // $grand_total = trim($_GET['amount']);
@@ -322,6 +324,15 @@ if(isset($_GET['id'])){
                                                 <td>Total credits</td>
                                                 <td><?php echo $credits; ?></td>
                                             </tr>
+                                            <?php 
+                                                if(!empty($ref)){ ?>
+                                                 <tr>
+                                                    <td title="Receipt number">Receipt.No</td>
+                                                    <td><?php echo $ref; ?></td>
+                                                </tr>
+                                              <?php  }
+                                            ?>
+
                                             <tr>
                                                 <td>Status</td>
                                                 <td><?php echo $status == 1 ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Not active</span>'; ?></td>
