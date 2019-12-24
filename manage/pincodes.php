@@ -95,36 +95,8 @@ if(isset($_GET['updated'])){
                       <th></th>
                     </tr>
                   </thead>
-                  <tfoot>
-                    <tr>
-                      <th>#</th>
-                      <th>Office Name</th>
-                      <th>Pincode</th>
-                      <th>District</th>
-                      <th>RMS</th>
-                      <th>Date</th>
-                      <th></th>
-                    </tr>
-                  </tfoot>
                   <tbody>
-                      <?php
-                        
-                        $i = 1;
-                        foreach($pincodes as $pincode){ ?>
-                        <tr>
-                          <td><?php echo $i; ?></td>
-                          <td><?php echo $pincode->office_name; ?></td>
-                          <td><?php echo $pincode->pincode; ?></td>
-                          <td><?php echo $pincode->district; ?></td>
-                          <td><?php echo $pincode->rms; ?></td>
-                          <td><?php echo date("Y-m-d",strtotime($pincode->created_at)); ?></td>
-                          <td><a href="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/pincodes/edit.php?id=<?php echo $pincode->id; ?>"><i class="fa fa-edit"></i></a></td>
-                      </tr>
-                        <?php
-                            $i++;
-                        }
-                        
-                      ?>
+                      
                   </tbody>
                 </table>
             </div>
@@ -178,6 +150,20 @@ if(isset($_GET['updated'])){
 <?php include('includes/footer.php'); ?>
 <script>
 $(document).ready(function() {
-  $('#dataTable').DataTable();
+  $('#dataTable').DataTable({
+    'processing': true,
+      'serverSide': true,
+      'serverMethod': 'post',
+      'ajax': {
+          'url':'pincodes_ajax.php'
+      },
+      'columns': [
+         { data: 'office_name' },
+         { data: 'pincode' },
+         { data: 'district' },
+         { data: 'rms' },
+         { data: 'date' },
+      ]
+  });
 });
 </script>

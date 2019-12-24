@@ -1,4 +1,8 @@
 <?php
+
+define('DS', DIRECTORY_SEPARATOR);
+define('SITE_ROOT', $_SERVER['DOCUMENT_ROOT'].DS.'manage');
+
 require_once('classes/config.php');
 require_once('classes/database.php');
 require_once('classes/model.php');

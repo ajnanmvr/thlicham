@@ -314,13 +314,12 @@
                                                         <span aria-hidden="true">×</span>
                                                     </button>
                                                     </div>
-                                                    <div class="modal-body">If you have a valid promo code apply here, else contact the authority to get one.<br>
+                                                    <div class="modal-body">If you have a valid promo code apply here, or contact the authority to get one.<br>
                                                         <input type="text" name="promoCode" id="promoCode" class="form-control col-md-3 mx-auto mt-2" placeholder="Eg: TH000">
 
                                                     </div>
                                                     <div class="modal-footer">
                                                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                                                     <button type="button" class="btn btn-primary" id="#apply">Apply</button> -->
                                                     <span class="btn btn-primary" id="apply">Apply</span>
                                                     </div>
                                                 </div>

@@ -1,4 +1,5 @@
 <?php
+    $nodata = "";
     if(isset($_GET['id'])){
         require_once('db.php');
         $id = $_GET['id'];
@@ -7,6 +8,10 @@
 
         if($search->num_rows == 0){
             header('Location: index.php?notFound#track');
+        }elseif($search->num_rows == 1){
+            header('Location: track.php?id='.$id);
+        }else{
+            $nodata = '<div class="alert alert-info text-center">No results found</div>';
         }
     }else{
         header('Location: index.php');
@@ -82,7 +87,7 @@
                                         </form>
                                     </div>
                                     <div class="search-term d-flex justify-content-between">
-                                        <p>You have searched for: <b><?php echo $_GET['q']; ?></b></p> <p> Total results: <span class="badge badge-secondary"><?php echo $search->num_rows; ?></span></p>
+                                        <p>You have searched for: <b><?php echo $_GET['id']; ?></b></p> <p> Total results: <span class="badge badge-secondary"><?php echo $search->num_rows; ?></span></p>
                                     </div>
                                     <div class="mt-4">
                                         <div class="search-resul">
@@ -165,9 +170,9 @@
                                                         foreach($search as $sub){
                                                             $id = $sub['id'];
                                                         }
-                                                        header('Location: track.php?id='.$id);
+                                                        //
                                                     }else{
-                                                        echo '<div class="alert alert-info text-center">No results found</div>';
+                                                        echo $nodata; 
                                                     }
                                                 ?>
                                             </ul>

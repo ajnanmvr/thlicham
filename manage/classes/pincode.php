@@ -9,8 +9,8 @@ class Pincode extends Model{
     public $created_at;
     public $updated_at;
 
-   protected $db_table = "pincodes";
-   protected $db_table_fields = array('office_name', 'pincode', 'district', 'rms', 'created_at', 'updated_at');
+   protected static $db_table = "pincodes";
+   protected static $db_table_fields = array('office_name', 'pincode', 'district', 'rms', 'created_at', 'updated_at');
 
 
     

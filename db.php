@@ -303,7 +303,7 @@ class Database{
     }
 
     public static function search($id, $phone){
-        $result = self::query("SELECT * FROM subscribers WHERE id = {$id} AND BINARY phone = '{$phone}'");
+        $result = self::query("SELECT * FROM subscribers WHERE id = {$id} AND phone = '{$phone}'");
         return $result;
 
     }

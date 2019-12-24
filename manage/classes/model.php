@@ -1,7 +1,8 @@
 <?php
 
 class Model {
-    
+    protected static $db_table;
+    protected static $db_table_fields;
     public $type;
     public $size;
     public $tmp_name;
