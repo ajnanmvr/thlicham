@@ -158,11 +158,22 @@ $(document).ready(function() {
           'url':'pincodes_ajax.php'
       },
       'columns': [
+         { data: 'id'},
          { data: 'office_name' },
          { data: 'pincode' },
          { data: 'district' },
          { data: 'rms' },
          { data: 'date' },
+         { 
+           data: 'weblink',
+           "render": function(data, type, row, meta){
+            if(type === 'display'){
+                data = '<a href="pincodes/edit.php?id=' + row.id + '"><i class="fa fa-edit"></i></a>';
+            }
+            return data;
+           }
+         
+         }
       ]
   });
 });

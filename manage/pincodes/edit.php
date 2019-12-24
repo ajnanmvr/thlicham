@@ -1,18 +1,22 @@
 <?php include('../includes/head.php'); ?>
 <?php if($session->isLoggedIn()){}else{ redirect("../login.php"); } ?>
-
 <?php
 
 
  if(isset($_GET['id'])){
-  $_SESSION['pid'] = $_GET['id'];
-  
+    $_SESSION['pid'] = $_GET['id'];
+    $id = $_GET['id'];
+    $pincode = Pincode::findById($id);
+    $office_name = $pincode->office_name;
+    $pincode1 = $pincode->pincode;
+    $district = $pincode->district;
+    $rms = $pincode->rms;
+}else{
+    redirect('http://'.$_SERVER['HTTP_HOST'].'/manage/pincodes.php');
 }
 
-if(isset($_POST['update'])){
-  $pincode = new Pincode();
-
-  $pincode->id = $_SESSION['pid'];
+if(isset($_POST['update']) || isset($_POST['pincode'])){
+  $pincode = Pincode::findById($_SESSION['pid']);
   $pincode->office_name = trim($_POST['office_name']);
   $pincode->pincode = trim($_POST['pincode']);
   $pincode->district = trim($_POST['district']);
@@ -43,24 +47,6 @@ if(isset($_POST['update'])){
   <h1 class="h3 mb-0 text-gray-800">Edit Pincode</h1>
 </div>
 
-<?php
-    if(isset($_GET['id'])){
-        $id = $_GET['id'];
-        $pincodes = Pincode::findById($id);
-
-        // print_r($pincodes);
-
-        foreach($pincodes as $pincode){
-            $office_name = $pincode->office_name;
-            $pincode1 = $pincode->pincode;
-            $district = $pincode->district;
-            $rms = $pincode->rms;
-        }
-    }
-    
-
-?>
-
 <!-- Content Row -->
 
 <!-- <div class="row"></div> -->
@@ -72,7 +58,7 @@ if(isset($_POST['update'])){
         <div class="col-md-8">
             <div class="card shadow mb-4">
                 <div class="card-header">
-                    <h6 class="m-0 font-weight-bold text-primary">Edit <?php echo $pincode1; ?></h6>
+                    <h6 class="m-0 font-weight-bold text-primary">Edit <?php echo $pincode->pincode; ?></h6>
                 </div>
                 <div class="card-body">
                     <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
@@ -130,6 +116,7 @@ if(isset($_POST['update'])){
 
               <form action="http://<?php echo $_SERVER['HTTP_HOST']; ?>/manage/pincodes/delete.php" method="post">
                 <input type="hidden" name="id" value="<?php echo $id; ?>">
+                <input type="hidden" name="delete">
                 <button type="submit" role="submit" name="delete" class="btn btn-danger">Delete</button>
               </form>
 

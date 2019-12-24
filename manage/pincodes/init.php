@@ -1,13 +1,3 @@
 <?php
-require_once('../classes/config.php');
-require_once('../classes/database.php');
-require_once('../classes/user.php');
-require_once('../classes/session.php');
-require_once('../classes/subscriber.php');
-require_once('../classes/subscription.php');
-require_once('../classes/pincode.php');
-require_once('../classes/institution.php');
-require_once('../classes/issue.php');
-require_once('../includes/functions.php');
-
+require_once($_SERVER['DOCUMENT_ROOT'].'manage/includes/init.php');
 ?>

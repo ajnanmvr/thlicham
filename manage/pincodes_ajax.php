@@ -38,11 +38,12 @@ $data = array();
 
 while ($row = mysqli_fetch_assoc($empRecords)) {
     $data[] = array( 
+       "id"=>$row['id'],
        "office_name"=>$row['office_name'],
        "pincode"=>$row['pincode'],
        "district"=>$row['district'],
        "rms"=>$row['rms'],
-       "date"=>$row['created_at']
+       "date"=>  date('d-m-Y',strtotime($row['created_at']))
     );
  }
 
