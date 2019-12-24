@@ -346,6 +346,7 @@ if(isset($_GET['id'])){
                 echo '<form action="" method="post">
                 <input type="hidden" name="id" value="'.$id.'">
                 <input type="hidden" name="pincode" value="'.$pincode.'">
+                <input type="hidden" name="updaterms">
                 <button name="updaterms" type="submit" class="btn-sm btn btn-primary">Update</button>
               </form>';
               }else{
