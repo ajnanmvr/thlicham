@@ -105,7 +105,8 @@
         <form class="form-horizontal" action="" method="post" name="uploadCSV" enctype="multipart/form-data">
             <div class="input-row">
                 <label class="col-md-4 control-label">Choose CSV File</label> <input
-                    type="file" name="file" id="file" accept=".csv">
+                    type="file" name="file" id="file" accept=".csv" required>
+                    <input type="hidden" name="import">
                 <button type="submit" id="submit" name="import"
                     class="btn btn-primary">Import</button>
                 <br />
@@ -174,26 +175,26 @@
 
 <?php include('includes/footer.php'); ?>
 <script type="text/javascript">
-	$(document).ready(
-	function() {
-		$("form").on(
-		"submit",
-		function() {
+	// $(document).ready(
+	// function() {
+	// 	$("form").on(
+	// 	"submit",
+	// 	function() {
 
-			$("#response").attr("class", "");
-			$("#response").html("");
-			var fileType = ".csv";
-			var regex = new RegExp("([a-zA-Z0-9\s_\\.\-:])+("
-					+ fileType + ")$");
-			if (!regex.test($("#file").val().toLowerCase())) {
-				$("#response").addClass("error");
-				$("#response").addClass("display-block");
-				$("#response").html(
-						"Invalid File. Upload : <b>" + fileType
-								+ "</b> Files.");
-				return false;
-			}
-			return true;
-		});
-	});
+	// 		$("#response").attr("class", "");
+	// 		$("#response").html("");
+	// 		var fileType = ".csv";
+	// 		var regex = new RegExp("([a-zA-Z0-9\s_\\.\-:])+("
+	// 				+ fileType + ")$");
+	// 		if (!regex.test($("#file").val().toLowerCase())) {
+	// 			$("#response").addClass("error");
+	// 			$("#response").addClass("display-block");
+	// 			$("#response").html(
+	// 					"Invalid File. Upload : <b>" + fileType
+	// 							+ "</b> Files.");
+	// 			return false;
+	// 		}
+	// 		return true;
+	// 	});
+	// });
 </script>
