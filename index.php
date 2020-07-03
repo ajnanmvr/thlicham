@@ -32,6 +32,7 @@
         
 
         <link href="https://fonts.googleapis.com/css?family=Lato:300,400,900&display=swap" rel="stylesheet">
+        <meta name="theme-color" content="#444">
         </head>
     <body>
 

@@ -1,7 +1,7 @@
 <?php
 
 define('DS', DIRECTORY_SEPARATOR);
-define('SITE_ROOT', $_SERVER['DOCUMENT_ROOT'].'manage');
+define('SITE_ROOT', $_SERVER['DOCUMENT_ROOT'].DS.'manage');
 
 require_once(SITE_ROOT.'/classes/config.php');
 require_once(SITE_ROOT.'/classes/database.php');
